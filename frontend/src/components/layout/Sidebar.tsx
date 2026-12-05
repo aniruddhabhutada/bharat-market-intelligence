@@ -21,12 +21,20 @@ import {
   ChevronDown,
   ChevronUp,
   Heart,
+  Newspaper,
+  Dna,
+  FileSpreadsheet,
+  Bot,
   LucideIcon
 } from "lucide-react";
 import { useExperienceMode } from "@/context/ExperienceModeContext";
 
 export type ViewType =
   | "dashboard"
+  | "market-story"
+  | "stock-dna"
+  | "earnings-intelligence"
+  | "research-copilot"
   | "premarket"
   | "live"
   | "indices"
@@ -63,6 +71,14 @@ const MAIN_NAV: NavItem[] = [
   { id: "screener",   label: "Explore Stocks", sub: "Find & compare stocks",  icon: Search },
   { id: "watchlist",  label: "My Watchlist",   sub: "Saved stock watchlist",  icon: Bookmark },
   { id: "learn",      label: "Learn",          sub: "Plain-English guide",    icon: GraduationCap },
+];
+
+/* ─── AI INTELLIGENCE Section (v2.0 Connected Engines) ───────────────────── */
+const AI_INTELLIGENCE_NAV: NavItem[] = [
+  { id: "market-story",          label: "Market Story",          sub: "Why the market moved today",  icon: Newspaper },
+  { id: "stock-dna",             label: "Stock DNA",             sub: "5-dimension company profile", icon: Dna },
+  { id: "earnings-intelligence", label: "Earnings Intelligence", sub: "Quarterly results & filings", icon: FileSpreadsheet },
+  { id: "research-copilot",      label: "AI Research Copilot",   sub: "Evidence-backed Q&A",         icon: Bot },
 ];
 
 /* ─── RESEARCH Section ───────────────────────────────────────────────────── */
@@ -223,6 +239,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   sub={item.sub}
                   isActive={currentView === item.id}
                   onClick={() => handleSelect(item.id)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* AI INTELLIGENCE (v2.0) */}
+          <div className="pt-1">
+            <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#315EFB] dark:text-[#4D74FB]">
+              AI Intelligence
+            </div>
+            <div className="space-y-0.5">
+              {AI_INTELLIGENCE_NAV.map((item) => (
+                <NavButton
+                  key={item.id}
+                  icon={item.icon}
+                  label={item.label}
+                  sub={item.sub}
+                  isActive={currentView === item.id}
+                  onClick={() => handleSelect(item.id)}
+                  compact
                 />
               ))}
             </div>

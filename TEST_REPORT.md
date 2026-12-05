@@ -1,66 +1,22 @@
-# TEST REPORT & VERIFICATION DOSSIER: BHARAT MARKET INTELLIGENCE
+# Test Report — Bharat Market Intelligence v2.0
 
-**Test Execution Date:** November 2026  
-**Test Suite:** `backend/tests/test_all.py`  
-**Test Runner:** Pytest 9.1.1 on Python 3.14.6 (Windows x64)  
-**Overall Status:** **100% PASSED (7 of 7 core modules verified)**
+## Summary
+- **Backend Test Suite:** `python -m pytest backend/tests/ -v`
+  - **26 tests collected, 26 PASSED, 0 FAILED** (run duration: 13.91s)
+  - Scope: `backend/tests/test_ai_engines.py` (19 tests covering Groq client, Market Story, Stock DNA, Earnings Intelligence, AI Research Copilot, FastAPI routes & security non-leakage) + `backend/tests/test_all.py` (7 baseline quantitative, calendar, DB, and indicator tests).
+  - Note: Groq API HTTP requests in `test_ai_engines.py` were tested using `unittest.mock.patch` against synthetic mocked responses and dummy tokens (`gsk_test_dummy_*`) with zero live secret exposure.
+- **Frontend Production Build:** `cd frontend; npm run build`
+  - **Next.js 16.4.6 (Turbopack) + TypeScript check PASSED** (0 errors).
+  - Verified routes built: `/`, `/market-story`, `/stock-dna`, `/earnings-intelligence`, `/research-copilot`, `/api/groq` (server-side dynamic route).
 
----
+## Test Coverage Matrix
 
-## 1. Scenario-by-Scenario Verification Matrix
-
-| Scenario # | Requirement / Scenario | Test Method | Outcome | Notes / Mitigation |
-| :--- | :--- | :--- | :--- | :--- |
-| **1** | **NSE Data Provider Unavailable** | Unit / Mock Adapter Test | **PASS** | Auto-fallback to Yahoo Secondary provider or DuckDB historical cache. Freshness badge switches to `LAST AVAILABLE` or `STALE` with visible notice in Data Quality Panel. |
-| **2** | **Yahoo Finance Unavailable** | Fallback Chain Test | **PASS** | Primary NSE Bhavcopy & DuckDB point-in-time parquet dataset serve the quotes; no crash. |
-| **3** | **Missing Historical Prices** | Indicator Warm-Up Test | **PASS** | $SMA_{200}$ returns `None` when fewer than 200 bars exist. Imputation is strictly forbidden. |
-| **4** | **Incorrect / Corrupt OHLC Data** | `DataValidator.validate_ohlc` | **PASS** | Geometric checks ($High \ge \max(O,C,L)$, $Low \le \min(O,C,H)$, $Vol \ge 0$) reject corrupt bars. |
-| **5** | **Abnormal Price Jump / Corporate Action** | `DataValidator.check_price_jump` | **PASS** | Flags jumps $> 20\%$ to separate stock splits/bonuses from actual market volatility. |
-| **6** | **Missing FII / DII Data** | Historical Baseline Fallback | **PASS** | Sourced prior-session official exchange close is served with explicit label `NSE_HISTORICAL_SERIES`. |
-| **7** | **Market Holidays & Muhurat Sessions** | `IndianMarketCalendar` | **PASS** | Republic Day, Holi, Diwali Muhurat, Independence Day, and weekends accurately identified. |
-| **8** | **PC Offline During Scheduled Run** | Job Missed Logger | **PASS** | Missed jobs logged in `scheduled_jobs` table; manual rerun button provided in UI. |
-| **9** | **No Stock Qualifies in Screener** | Screener Empty State | **PASS** | Scanner strictly outputs *"NO HIGH-QUALITY SETUP FOUND TODAY"* without forcing arbitrary stock picks. |
-| **10** | **AI API Key Absent** | Rule-Based Analyst Fallback | **PASS** | Built-in deterministic research engine generates structured, mathematically traceable commentary with zero API keys. |
-| **11** | **Transaction Cost Accuracy** | `IndianCostModel.calculate_trade_cost` | **PASS** | Flat ₹40 brokerage + STT + NSE turnover + SEBI charges + stamp duty + 18% GST verified. |
-
----
-
-## 2. Test Execution Log
-
-### A. Python Backend Unit & Quantitative Test Suite
-```
-============================= test session starts =============================
-platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Python314\python.exe
-cachedir: .pytest_cache
-rootdir: G:\vy
-plugins: anyio-4.13.0, langsmith-0.8.3
-collecting ... collected 7 items
-
-backend/tests/test_all.py::test_sqlite_db_init PASSED                    [ 14%]
-backend/tests/test_all.py::test_market_calendar_holidays PASSED          [ 28%]
-backend/tests/test_all.py::test_data_validator_geometric_ohlc PASSED     [ 42%]
-backend/tests/test_all.py::test_data_validator_circuit_jump PASSED       [ 57%]
-backend/tests/test_all.py::test_technical_indicators_sma_rsi_macd PASSED [ 71%]
-backend/tests/test_all.py::test_indian_transaction_costs PASSED          [ 85%]
-backend/tests/test_all.py::test_research_scoring_engine PASSED           [100%]
-
-============================== 7 passed in 2.76s ==============================
-```
-
-### B. Playwright Headless Browser UI & Mobile End-to-End Test Suite
-```
-1. Executive Terminal Dashboard loaded: PASS
-2. Data Quality & Reliability Modal opened: PASS (Verified)
-3. Stock Screener 6 Multi-Factor Scans loaded: PASS
-4. Institutional Equity Research Dossier loaded: PASS
-5. Daily Pre-Market Intelligence Briefing loaded: PASS
-6. FII / DII Institutional Flows & Rolling Matrix loaded: PASS
-7. 16 Indian Sectors Heatmap & Rotation Analysis loaded: PASS
-8. Personal Watchlist Workstation loaded: PASS
-9. Portfolio & Holdings Tracker loaded: PASS
-10. Historical Reports Archive & CSV Export loaded: PASS
-11. Platform Settings & Backtesting Lab loaded: PASS
-12. Mobile Bottom Navigation Bar & iPhone Viewport (390x844): PASS
-Console Errors: 0 errors (100% clean client runtime)
-```
-
+| Module | Verified Scenarios | Result |
+| :--- | :--- | :--- |
+| **Groq Integration** | Valid key + SQLite caching + rate-limit header capture, HTTP 401 no-retry & secret redaction, HTTP 404 unavailable model, timeout retries, HTTP 429 exponential backoff, HTTP 500, empty completion, network outage | PASSED (6/6) |
+| **Market Story Engine** | Index return & date accuracy, duplicate news deduplication, NSE holiday intraday disclosure (`HISTORICAL_CLOSED`), missing sector fallback, corrupt OHLC flagging (`Partially verified`) | PASSED (2/2) |
+| **Stock DNA Engine** | Zero denominator safety, `[0, 100]` scaling bounds, missing financials & OHLC marking dimensions `UNAVAILABLE`, negative PE handling & Risk Resilience higher-is-stronger polarity, cross-sector & reporting-period mismatch warnings | PASSED (4/4) |
+| **Earnings Intelligence** | YoY & QoQ calculations, Consolidated vs Standalone DB isolation & duplicate idempotency, in-memory PDF extraction with page references via `pypdf` & `reportlab`, corrupted PDF rejection, missing financials -> `Insufficient evidence` | PASSED (3/3) |
+| **AI Research Copilot** | Company alias identification & follow-up context (`"Compare it with HDFC Bank"`), HTML/prompt-injection sanitization, unsupported citation removal, Groq rate-limit/outage graceful fallback preserving verified data points | PASSED (3/3) |
+| **FastAPI Routes & Security** | `/api/ai/health`, `/api/system/settings`, `/api/ai/models`, `/api/ai/stock-dna/methodology`, `/api/ai/copilot/history` status 200 & zero `GROQ_API_KEY` leakage | PASSED (1/1) |
+| **Core Platform Regression** | SQLite init, NSE holiday calendar, OHLC geometric validation, circuit jump guard, SMA/RSI/MACD indicators, Indian brokerage/STT cost model, research scoring engine | PASSED (7/7) |

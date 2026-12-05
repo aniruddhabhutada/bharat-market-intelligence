@@ -25,6 +25,10 @@ import {
   Zap,
   ShoppingCart,
   Heart,
+  Newspaper,
+  Dna,
+  FileSpreadsheet,
+  Bot,
   LucideIcon
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -46,18 +50,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
   const [chartData, setChartData] = useState<any[]>([]);
   const [selectedChartSym, setSelectedChartSym] = useState("NIFTY");
   const [news, setNews] = useState<any[]>([]);
+  const [marketStory, setMarketStory] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [idxRes, fdRes, secRes, chartRes, newsRes] = await Promise.allSettled([
+      const [idxRes, fdRes, secRes, chartRes, newsRes, storyRes] = await Promise.allSettled([
         api.getIndices(),
         api.getFiiDii(5),
         api.getSectors(),
         api.getChart("RELIANCE", 60),
-        api.getNews(4)
+        api.getNews(4),
+        api.getMarketStory("EOD", isBeginner ? "simple" : "advanced")
       ]);
 
       if (idxRes.status === "fulfilled") setIndices(idxRes.value);
@@ -65,6 +71,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
       if (secRes.status === "fulfilled") setSectors(secRes.value.sectors || []);
       if (chartRes.status === "fulfilled") setChartData(chartRes.value.candles || []);
       if (newsRes.status === "fulfilled") setNews(newsRes.value || []);
+      if (storyRes.status === "fulfilled") setMarketStory(storyRes.value);
     } catch (e) {
       console.error("Dashboard data load error:", e);
     } finally {
@@ -260,6 +267,75 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
               <span>New to investing? Start with our simple market guide.</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* ───────────────────────────────────────────────────────────
+          SECTION 0.5: COMPACT MARKET STORY & 4 AI ENGINES (v2.0)
+      ─────────────────────────────────────────────────────────── */}
+      <div className="rounded-2xl border border-[#CAD9FB] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center space-x-2">
+            <span className="inline-flex items-center space-x-1 rounded-full bg-[#EEF3FC] dark:bg-[#1A2844] px-2.5 py-0.5 text-[11px] font-bold text-[#315EFB] dark:text-[#4D74FB]">
+              <Newspaper className="h-3 w-3" />
+              <span>TODAY&apos;S MARKET STORY</span>
+            </span>
+            {marketStory?.trading_date && (
+              <span className="text-[11px] font-mono text-[#667085] dark:text-[#97A3B6]">
+                {marketStory.trading_date} • {marketStory.data_quality || "Verified"}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate("market-story")}
+            className="inline-flex items-center space-x-1 text-xs font-semibold text-[#315EFB] hover:underline"
+          >
+            <span>Read Full Market Story</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold text-[#172B4D] dark:text-[#F4F6FB]">
+            {marketStory?.headline || "Indian Equity Market Daily Narrative & Sector Breadth"}
+          </h3>
+          <p className="text-xs sm:text-sm text-[#667085] dark:text-[#97A3B6] mt-1 leading-relaxed">
+            {marketStory?.sections?.market_in_one_minute ||
+              "Explore verified index movements, institutional FII/DII flows, sector leadership, and corporate developments in plain English."}
+          </p>
+        </div>
+
+        {/* 4 Connected AI Intelligence Engine Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+          {[
+            { id: "market-story", title: "Market Story", desc: "Why NIFTY & sectors moved", icon: Newspaper },
+            { id: "stock-dna", title: "Stock DNA", desc: "5-dimension quality & compare", icon: Dna },
+            { id: "earnings-intelligence", title: "Earnings Intelligence", desc: "Quarterly results & PDF parser", icon: FileSpreadsheet },
+            { id: "research-copilot", title: "AI Research Copilot", desc: "Evidence-backed stock Q&A", icon: Bot }
+          ].map((eng) => {
+            const Icon = eng.icon;
+            return (
+              <button
+                key={eng.id}
+                type="button"
+                onClick={() => onNavigate(eng.id)}
+                className="flex items-center space-x-2.5 p-3 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] hover:border-[#315EFB] hover:bg-[#EEF3FC] dark:hover:bg-[#1A2844] text-left transition group"
+              >
+                <div className="h-8 w-8 rounded-lg bg-white dark:bg-[#131C2E] border border-[#E5EAF2] dark:border-[#1F2E47] text-[#315EFB] flex items-center justify-center shrink-0">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#172B4D] dark:text-[#F4F6FB] group-hover:text-[#315EFB] truncate">
+                    {eng.title}
+                  </div>
+                  <div className="text-[10px] text-[#667085] dark:text-[#97A3B6] truncate">
+                    {eng.desc}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 

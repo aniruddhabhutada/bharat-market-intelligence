@@ -18,6 +18,9 @@ import {
   Wallet,
   FileText,
   Settings,
+  Dna,
+  FileSpreadsheet,
+  Bot,
   LucideIcon
 } from "lucide-react";
 import { ViewType } from "./Sidebar";
@@ -45,6 +48,10 @@ interface MoreItem {
 }
 
 const MORE_NAV: MoreItem[] = [
+  { id: "market-story",          label: "Market Story",          sub: "Why the market moved today",    icon: Newspaper },
+  { id: "stock-dna",             label: "Stock DNA",             sub: "5-dimension profile & compare", icon: Dna },
+  { id: "earnings-intelligence", label: "Earnings Intelligence", sub: "Quarterly results & filings",   icon: FileSpreadsheet },
+  { id: "research-copilot",      label: "AI Research Copilot",   sub: "Evidence-backed company Q&A",   icon: Bot },
   { id: "learn",     label: "Learn Investing",     sub: "Plain-English concepts & terms", icon: GraduationCap },
   { id: "stock",     label: "Stock Analysis",      sub: "In-depth equity dossiers",       icon: BarChart3 },
   { id: "indices",   label: "Technical Analysis",  sub: "Support, resistance & trends",   icon: ChartLine },

@@ -27,6 +27,10 @@ interface HeaderProps {
 
 const VIEW_TITLES: Record<string, string> = {
   dashboard: "Home",
+  "market-story": "Market Story",
+  "stock-dna": "Stock DNA",
+  "earnings-intelligence": "Earnings Intelligence",
+  "research-copilot": "AI Research Copilot",
   live: "Market Today",
   screener: "Explore Stocks",
   stock: "Stock Analysis",

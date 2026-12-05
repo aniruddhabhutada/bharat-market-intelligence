@@ -9,7 +9,10 @@ export const SettingsView: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const [settingsData, setSettingsData] = useState<any>(null);
   const [jobHistory, setJobHistory] = useState<any[]>([]);
-  const [aiProvider, setAiProvider] = useState("rule_based");
+  const [aiProvider, setAiProvider] = useState("groq");
+  const [groqModel, setGroqModel] = useState("llama-3.3-70b-versatile");
+  const [availableModels, setAvailableModels] = useState<any[]>([]);
+  const [aiHealth, setAiHealth] = useState<any>(null);
   const [geminiKey, setGeminiKey] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
 
@@ -27,13 +30,20 @@ export const SettingsView: React.FC = () => {
 
   const loadSettingsAndJobs = async () => {
     try {
-      const [sRes, jRes] = await Promise.all([
+      const [sRes, jRes, hRes, mRes] = await Promise.allSettled([
         api.getSettings(),
-        api.getJobHistory()
+        api.getJobHistory(),
+        api.getAiHealth(false),
+        api.getAiModels(false)
       ]);
-      setSettingsData(sRes);
-      setAiProvider(sRes.default_ai_provider || "rule_based");
-      setJobHistory(jRes);
+      if (sRes.status === "fulfilled") {
+        setSettingsData(sRes.value);
+        setAiProvider(sRes.value.default_ai_provider || "groq");
+        if (sRes.value.groq_model) setGroqModel(sRes.value.groq_model);
+      }
+      if (jRes.status === "fulfilled") setJobHistory(jRes.value);
+      if (hRes.status === "fulfilled") setAiHealth(hRes.value.groq);
+      if (mRes.status === "fulfilled") setAvailableModels(mRes.value.models || []);
     } catch (e) {
       console.error(e);
     }
@@ -80,6 +90,7 @@ export const SettingsView: React.FC = () => {
     try {
       await api.updateSettings({
         default_ai_provider: aiProvider,
+        groq_model: groqModel,
         gemini_api_key: geminiKey
       });
       setSaveStatus("Settings saved successfully.");
@@ -250,14 +261,59 @@ export const SettingsView: React.FC = () => {
                   onChange={(e) => setAiProvider(e.target.value)}
                   className="w-full mt-1 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] p-2 text-[#172B4D] dark:text-[#F4F6FB] focus:outline-none focus:border-[#315EFB]"
                 >
+                  <option value="groq">Groq Cloud Research Engine (Server-Side OpenAI-Compatible API)</option>
                   <option value="rule_based">Rule-Based Deterministic Analyst (100% Offline, Zero API Key)</option>
                   <option value="gemini">Google Gemini Free-Tier (User API Key)</option>
                   <option value="ollama">Local Ollama LLM (Offline llama3.2)</option>
                 </select>
                 <p className="text-[10px] text-[#667085] dark:text-[#6C7A8E] mt-1">
-                  * Note: The platform operates completely without an AI key. AI provides qualitative explanations of verified calculations.
+                  * API keys are strictly server-side environment variables (`GROQ_API_KEY`) and are never exposed to browser clients.
                 </p>
               </div>
+
+              {aiProvider === "groq" && (
+                <div className="space-y-2.5">
+                  <div>
+                    <label className="text-[#667085] dark:text-[#97A3B6] font-semibold">Groq Active Model</label>
+                    <select
+                      value={groqModel}
+                      onChange={(e) => setGroqModel(e.target.value)}
+                      className="w-full mt-1 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] p-2 text-[#172B4D] dark:text-[#F4F6FB] focus:outline-none focus:border-[#315EFB]"
+                    >
+                      {(availableModels.length > 0
+                        ? availableModels
+                        : [
+                            { id: "llama-3.3-70b-versatile", label: "llama-3.3-70b-versatile (Recommended)" },
+                            { id: "llama-3.1-8b-instant", label: "llama-3.1-8b-instant (Ultra-Fast)" }
+                          ]
+                      ).map((m: any) => (
+                        <option key={m.id} value={m.id}>
+                          {m.label || m.id}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {aiHealth && (
+                    <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] p-3 space-y-1 text-[11px] font-mono">
+                      <div className="flex items-center justify-between">
+                        <span className="font-sans font-bold text-[#172B4D] dark:text-[#F4F6FB]">Groq Provider Health</span>
+                        <span className={`font-bold ${aiHealth.connection_status === "CONNECTED" ? "text-[#14866D]" : "text-amber-600"}`}>
+                          {aiHealth.connection_status}
+                        </span>
+                      </div>
+                      <div className="text-[#667085]">Model: {aiHealth.selected_model}</div>
+                      <div className="text-[#667085]">Server Key Configured: {aiHealth.has_api_key ? "YES (Secured)" : "NO"}</div>
+                      {aiHealth.last_successful_request && (
+                        <div className="text-[#667085]">Last Success: {String(aiHealth.last_successful_request).slice(0, 19)}</div>
+                      )}
+                      {aiHealth.last_error && (
+                        <div className="text-[#D94B50]">Last Error: {aiHealth.last_error}</div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {aiProvider === "gemini" && (
                 <div>

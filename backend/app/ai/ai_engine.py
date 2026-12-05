@@ -4,11 +4,13 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 import httpx
 from ..core.config import settings
+from .groq_client import groq_client
 
 logger = logging.getLogger(__name__)
 
+
 class AIMarketResearchAgent:
-    """Interchangeable AI Analyst Architecture: Rule-Based, Gemini, Ollama."""
+    """Interchangeable AI Analyst Architecture: Groq (Primary), Rule-Based, Gemini, Ollama."""
 
     def __init__(self):
         self.default_provider = settings.DEFAULT_AI_PROVIDER
@@ -23,13 +25,57 @@ class AIMarketResearchAgent:
         provider: Optional[str] = None
     ) -> Dict[str, Any]:
         """Synthesizes professional research commentary based strictly on verified inputs."""
-        selected_provider = provider or self.default_provider
-        
+        selected_provider = provider or settings.DEFAULT_AI_PROVIDER
+
+        # Step 1: Primary Groq Cloud Integration
+        if selected_provider == "groq":
+            messages = [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are the senior equity research analyst at Bharat Market Intelligence. "
+                        "Write concise research commentary using ONLY the verified INR numbers provided. "
+                        "Return JSON: {\"narrative\": \"markdown commentary\"}. Never invent facts."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": f"Report Type: {report_type}\nVerified Evidence: {json.dumps(verified_data, default=str)}",
+                },
+            ]
+            res = groq_client.generate_structured_insight(
+                task_type=f"LEGACY_REPORT_{report_type}",
+                prompt_version="LEGACY-v2.0",
+                messages=messages,
+                evidence=verified_data,
+                max_tokens=700,
+            )
+            if res.get("ai_available") and res.get("content", {}).get("narrative"):
+                return {
+                    "provider": "groq",
+                    "model": res["model_id"],
+                    "generation_timestamp": res["generation_timestamp"],
+                    "prompt_version": res["prompt_version"],
+                    "ai_available": True,
+                    "narrative": res["content"]["narrative"],
+                }
+            # Fallback narrative strictly derived from verified numeric summary while reporting Groq unavailable
+            narrative = self._generate_rule_based_narrative(report_type, verified_data)
+            return {
+                "provider": "groq_unavailable_fallback",
+                "model": "BMI-Deterministic-Analyst-v1.0",
+                "generation_timestamp": datetime.now().isoformat(),
+                "prompt_version": "1.0",
+                "ai_available": False,
+                "unavailable_message": res.get("unavailable_message", "AI explanation temporarily unavailable. Verified financial data is still accessible."),
+                "narrative": narrative,
+            }
+
         # If Gemini requested but key missing, automatically fallback to rule_based
         if selected_provider == "gemini" and not self.gemini_key:
             selected_provider = "rule_based"
 
-        # Step 1: Rule-based deterministic analyst (Always Available, Anti-Hallucination)
+        # Step 2: Rule-based deterministic analyst (Offline Anti-Hallucination)
         if selected_provider == "rule_based":
             narrative = self._generate_rule_based_narrative(report_type, verified_data)
             return {
@@ -37,10 +83,11 @@ class AIMarketResearchAgent:
                 "model": "BMI-Deterministic-Analyst-v1.0",
                 "generation_timestamp": datetime.now().isoformat(),
                 "prompt_version": "1.0",
+                "ai_available": True,
                 "narrative": narrative
             }
 
-        # Step 2: Google Gemini Free-Tier API
+        # Step 3: Google Gemini Free-Tier API
         elif selected_provider == "gemini":
             try:
                 narrative = self._call_gemini_api(report_type, verified_data)
@@ -49,6 +96,7 @@ class AIMarketResearchAgent:
                     "model": "gemini-2.5-flash",
                     "generation_timestamp": datetime.now().isoformat(),
                     "prompt_version": "1.0",
+                    "ai_available": True,
                     "narrative": narrative
                 }
             except Exception as e:
@@ -59,10 +107,11 @@ class AIMarketResearchAgent:
                     "model": "BMI-Deterministic-Analyst-v1.0",
                     "generation_timestamp": datetime.now().isoformat(),
                     "prompt_version": "1.0",
+                    "ai_available": False,
                     "narrative": narrative
                 }
 
-        # Step 3: Local Ollama
+        # Step 4: Local Ollama
         elif selected_provider == "ollama":
             try:
                 narrative = self._call_ollama_api(report_type, verified_data)
@@ -71,6 +120,7 @@ class AIMarketResearchAgent:
                     "model": self.ollama_model,
                     "generation_timestamp": datetime.now().isoformat(),
                     "prompt_version": "1.0",
+                    "ai_available": True,
                     "narrative": narrative
                 }
             except Exception as e:
@@ -81,16 +131,17 @@ class AIMarketResearchAgent:
                     "model": "BMI-Deterministic-Analyst-v1.0",
                     "generation_timestamp": datetime.now().isoformat(),
                     "prompt_version": "1.0",
+                    "ai_available": False,
                     "narrative": narrative
                 }
 
-        # Default fallback
         narrative = self._generate_rule_based_narrative(report_type, verified_data)
         return {
             "provider": "rule_based",
             "model": "BMI-Deterministic-Analyst-v1.0",
             "generation_timestamp": datetime.now().isoformat(),
             "prompt_version": "1.0",
+            "ai_available": True,
             "narrative": narrative
         }
 
@@ -105,7 +156,7 @@ class AIMarketResearchAgent:
             usdinr = data.get("usdinr_price", 84.4)
 
             sentiment = "Cautiously Optimistic" if (nifty_chg >= 0 and dii_net > 0) else "Prudent / Rangebound"
-            
+
             return (
                 f"### Morning Pre-Market Executive Briefing ({sentiment})\n\n"
                 f"**1. Global & Macro Context:** Brent Crude sits at ${crude:.2f}/bbl and USD/INR at {usdinr:.2f}. "
@@ -163,7 +214,7 @@ class AIMarketResearchAgent:
                 res = resp.json()
                 return res["candidates"][0]["content"]["parts"][0]["text"]
             else:
-                raise Exception(f"Gemini API status {resp.status_code}: {resp.text}")
+                raise Exception(f"Gemini API status {resp.status_code}")
 
     def _call_ollama_api(self, report_type: str, data: Dict[str, Any]) -> str:
         prompt = (
@@ -180,5 +231,5 @@ class AIMarketResearchAgent:
             else:
                 raise Exception(f"Ollama status {resp.status_code}")
 
-ai_agent = AIMarketResearchAgent()
 
+ai_agent = AIMarketResearchAgent()

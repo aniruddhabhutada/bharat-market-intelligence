@@ -5,19 +5,16 @@ export const DEFAULT_CLOUD_API = "https://bharat-market-intelligence.onrender.co
 
 export function getApiBase(): string {
   if (typeof window !== "undefined") {
-    // 1. Check if user configured a custom URL in localStorage
     const saved = localStorage.getItem("bmi_api_url");
     if (saved && saved.trim()) {
       return saved.trim().replace(/\/+$/, "");
     }
 
-    // 2. If running on Netlify or any public remote host, automatically default to the live Render backend
     if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
       return DEFAULT_CLOUD_API;
     }
   }
 
-  // 3. Fallback to build-time env var or local backend
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
   }
@@ -28,10 +25,11 @@ export function getApiBase(): string {
 export async function fetchJson(endpoint: string, options?: RequestInit) {
   const apiBase = getApiBase();
   try {
+    const isFormData = typeof FormData !== "undefined" && options?.body instanceof FormData;
     const res = await fetch(`${apiBase}${endpoint}`, {
       ...options,
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(options?.headers || {})
       }
     });
@@ -41,9 +39,8 @@ export async function fetchJson(endpoint: string, options?: RequestInit) {
     }
     return await res.json();
   } catch (error: any) {
-    console.warn(`[BMI Fallback] Backend unreachable at ${apiBase}${endpoint}, serving verified offline dataset:`, error.message);
-    
-    // Fallback matching
+    console.warn(`[BMI Fallback] Backend unreachable at ${apiBase}${endpoint}:`, error.message);
+
     if (FALLBACK_DATA[endpoint]) {
       return FALLBACK_DATA[endpoint];
     }
@@ -92,7 +89,7 @@ export const api = {
     fetchJson(`/reports/generate/${reportType}`, { method: "POST" }),
   generateReport: (cycle: string) =>
     fetchJson(`/reports/generate/${cycle}`, { method: "POST" }),
-  
+
   // Watchlists
   getWatchlists: () => fetchJson("/watchlists"),
   saveWatchlist: (name: string, symbols: string[]) =>
@@ -138,5 +135,64 @@ export const api = {
     fetchJson("/system/settings", {
       method: "POST",
       body: JSON.stringify(data)
-    })
+    }),
+
+  // ------------------------------------------------------------------
+  // V2.0 FOUR CONNECTED AI RESEARCH ENGINES
+  // ------------------------------------------------------------------
+  getAiHealth: (probe = false) => fetchJson(`/ai/health?probe=${probe}`),
+  getAiModels: (refresh = false) => fetchJson(`/ai/models?refresh=${refresh}`),
+  updateAiConfig: (data: { groq_model?: string; default_ai_provider?: string }) =>
+    fetchJson("/ai/config", { method: "POST", body: JSON.stringify(data) }),
+
+  // 1. Market Story Engine
+  getMarketStory: (mode = "EOD", audience = "simple", date?: string, refresh = false) =>
+    fetchJson(
+      `/ai/market-story?mode=${encodeURIComponent(mode)}&audience=${encodeURIComponent(audience)}&refresh=${refresh}${
+        date ? `&date=${encodeURIComponent(date)}` : ""
+      }`
+    ),
+  getMarketStoryHistory: (limit = 30) => fetchJson(`/ai/market-story/history?limit=${limit}`),
+  getMarketStoryCompare: () => fetchJson("/ai/market-story/compare"),
+
+  // 2. Stock DNA Engine
+  getStockDna: (symbol: string, audience = "simple", includeAi = true, refresh = false) =>
+    fetchJson(`/ai/stock-dna/${encodeURIComponent(symbol)}?audience=${audience}&include_ai=${includeAi}&refresh=${refresh}`),
+  compareStockDna: (symbols: string[], audience = "simple") =>
+    fetchJson(`/ai/stock-dna/compare?symbols=${encodeURIComponent(symbols.join(","))}&audience=${audience}`),
+  getStockDnaMethodology: () => fetchJson("/ai/stock-dna/methodology"),
+
+  // 3. Earnings Intelligence Engine
+  getEarningsDashboard: () => fetchJson("/ai/earnings/dashboard"),
+  getEarningsAnalysis: (symbol: string, statementType = "CONSOLIDATED", audience = "simple", refresh = false) =>
+    fetchJson(
+      `/ai/earnings/${encodeURIComponent(symbol)}?statement_type=${statementType}&audience=${audience}&refresh=${refresh}`
+    ),
+  getEarningsHistory: (symbol?: string, limit = 20) =>
+    fetchJson(`/ai/earnings/history?limit=${limit}${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ""}`),
+  uploadEarningsPdf: (symbol: string, formData: FormData) =>
+    fetchJson(`/ai/earnings/${encodeURIComponent(symbol)}/parse-pdf`, {
+      method: "POST",
+      body: formData
+    }),
+
+  // 4. AI Research Copilot
+  askCopilot: (payload: {
+    question: string;
+    symbol?: string;
+    conversation_id?: string;
+    audience_mode?: string;
+    force_refresh?: boolean;
+  }) =>
+    fetchJson("/ai/copilot/ask", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
+  getCopilotHistory: (symbol?: string, limit = 30) =>
+    fetchJson(`/ai/copilot/history?limit=${limit}${symbol ? `&symbol=${encodeURIComponent(symbol)}` : ""}`),
+  getCopilotThread: (conversationId: string) =>
+    fetchJson(`/ai/copilot/thread/${encodeURIComponent(conversationId)}`),
+  deleteCopilotConversation: (conversationId: string) =>
+    fetchJson(`/ai/copilot/history/${encodeURIComponent(conversationId)}`, { method: "DELETE" }),
+  clearCopilotHistory: () => fetchJson("/ai/copilot/history", { method: "DELETE" })
 };
