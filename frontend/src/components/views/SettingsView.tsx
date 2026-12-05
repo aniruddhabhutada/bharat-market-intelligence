@@ -13,6 +13,8 @@ export const SettingsView: React.FC = () => {
   const [groqModel, setGroqModel] = useState("llama-3.3-70b-versatile");
   const [availableModels, setAvailableModels] = useState<any[]>([]);
   const [aiHealth, setAiHealth] = useState<any>(null);
+  const [netlifyGroqStatus, setNetlifyGroqStatus] = useState<any>(null);
+  const [probingAi, setProbingAi] = useState(false);
   const [geminiKey, setGeminiKey] = useState("");
   const [saveStatus, setSaveStatus] = useState("");
 
@@ -27,6 +29,32 @@ export const SettingsView: React.FC = () => {
   const [btCapital, setBtCapital] = useState("100000");
   const [btResult, setBtResult] = useState<any>(null);
   const [btLoading, setBtLoading] = useState(false);
+
+  const checkNetlifyGroq = async () => {
+    try {
+      const r = await fetch("/api/groq");
+      if (r.ok) {
+        setNetlifyGroqStatus(await r.json());
+      }
+    } catch {
+      setNetlifyGroqStatus(null);
+    }
+  };
+
+  const handleProbeAiConnection = async () => {
+    setProbingAi(true);
+    try {
+      const [hRes, mRes] = await Promise.allSettled([
+        api.getAiHealth(true),
+        api.getAiModels(true)
+      ]);
+      if (hRes.status === "fulfilled") setAiHealth(hRes.value.groq);
+      if (mRes.status === "fulfilled") setAvailableModels(mRes.value.models || []);
+      await checkNetlifyGroq();
+    } finally {
+      setProbingAi(false);
+    }
+  };
 
   const loadSettingsAndJobs = async () => {
     try {
@@ -44,6 +72,7 @@ export const SettingsView: React.FC = () => {
       if (jRes.status === "fulfilled") setJobHistory(jRes.value);
       if (hRes.status === "fulfilled") setAiHealth(hRes.value.groq);
       if (mRes.status === "fulfilled") setAvailableModels(mRes.value.models || []);
+      await checkNetlifyGroq();
     } catch (e) {
       console.error(e);
     }
@@ -294,21 +323,58 @@ export const SettingsView: React.FC = () => {
                     </select>
                   </div>
 
-                  {aiHealth && (
-                    <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] p-3 space-y-1 text-[11px] font-mono">
-                      <div className="flex items-center justify-between">
-                        <span className="font-sans font-bold text-[#172B4D] dark:text-[#F4F6FB]">Groq Provider Health</span>
-                        <span className={`font-bold ${aiHealth.connection_status === "CONNECTED" ? "text-[#14866D]" : "text-amber-600"}`}>
-                          {aiHealth.connection_status}
+                  {(aiHealth || netlifyGroqStatus) && (
+                    <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] p-3 space-y-1.5 text-[11px] font-mono">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-sans font-bold text-[#172B4D] dark:text-[#F4F6FB]">
+                          Groq Connection &amp; Diagnostics
                         </span>
+                        <div className="flex items-center space-x-2">
+                          <span
+                            className={`font-bold ${
+                              aiHealth?.connection_status === "CONNECTED" || netlifyGroqStatus?.status === "READY"
+                                ? "text-[#14866D]"
+                                : "text-amber-600"
+                            }`}
+                          >
+                            {aiHealth?.connection_status || netlifyGroqStatus?.status || "UNCONFIGURED"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleProbeAiConnection}
+                            disabled={probingAi}
+                            className="font-sans rounded-lg border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] px-2 py-0.5 text-[10px] font-semibold text-[#315EFB] hover:border-[#315EFB] transition disabled:opacity-50"
+                          >
+                            {probingAi ? "Verifying..." : "Verify Connection"}
+                          </button>
+                        </div>
                       </div>
-                      <div className="text-[#667085]">Model: {aiHealth.selected_model}</div>
-                      <div className="text-[#667085]">Server Key Configured: {aiHealth.has_api_key ? "YES (Secured)" : "NO"}</div>
-                      {aiHealth.last_successful_request && (
-                        <div className="text-[#667085]">Last Success: {String(aiHealth.last_successful_request).slice(0, 19)}</div>
+                      {aiHealth && (
+                        <>
+                          <div className="text-[#667085]">Backend Model: {aiHealth.selected_model}</div>
+                          <div className="text-[#667085]">Backend Base URL: {aiHealth.base_url}</div>
+                          <div className="text-[#667085]">Backend Key Configured: {aiHealth.has_api_key ? "YES (Secured Server-Side)" : "NO"}</div>
+                          <div className="text-[#667085]">
+                            Rate Limits: Req Left {aiHealth.rate_limit_status?.remaining_requests ?? "N/A"} | Tokens Left {aiHealth.rate_limit_status?.remaining_tokens ?? "N/A"}
+                          </div>
+                          <div className="text-[#667085]">
+                            Tokens Used: {aiHealth.token_usage?.total_tokens ?? 0} | Cache Hits: {aiHealth.token_usage?.cache_hits ?? 0}
+                          </div>
+                          {aiHealth.last_successful_request && (
+                            <div className="text-[#14866D]">Last Success: {String(aiHealth.last_successful_request).slice(0, 19)}</div>
+                          )}
+                          {aiHealth.last_error && (
+                            <div className="text-[#D94B50]">Last Error: {aiHealth.last_error}</div>
+                          )}
+                        </>
                       )}
-                      {aiHealth.last_error && (
-                        <div className="text-[#D94B50]">Last Error: {aiHealth.last_error}</div>
+                      {netlifyGroqStatus && (
+                        <div className="border-t border-[#E5EAF2] dark:border-[#1F2E47] pt-1.5 mt-1.5 text-[#667085]">
+                          Netlify Server Route (/api/groq):{" "}
+                          <strong className={netlifyGroqStatus.has_api_key ? "text-[#14866D]" : "text-amber-600"}>
+                            {netlifyGroqStatus.status} ({netlifyGroqStatus.selected_model})
+                          </strong>
+                        </div>
                       )}
                     </div>
                   )}

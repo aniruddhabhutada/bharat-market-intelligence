@@ -38,11 +38,13 @@ data/cache/
 
 # Environment Variables & secrets (Do not commit live keys or credentials)
 .env
-.env.local
-.env.*.local
+.env.*
+backend/.env
+backend/.env.*
 frontend/.env
-frontend/.env.local
+frontend/.env.*
 !*.example
+!**/*.example
 
 # Logs & Temporary files
 *.log

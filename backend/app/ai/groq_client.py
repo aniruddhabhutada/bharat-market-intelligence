@@ -102,9 +102,18 @@ class GroqResearchClient:
                     for m in raw_data
                     if m.get("active", True) and "whisper" not in m["id"].lower()
                 ]
+                self.connection_status = "CONNECTED"
+                self.last_error = None
+                self.last_successful_request = self.last_successful_request or datetime.now().isoformat()
                 if models:
                     self._models_cache = (now, models)
                     return {"source": "groq_api", "models": models, "selected_model": settings.GROQ_MODEL}
+            elif resp.status_code in (401, 403):
+                self.connection_status = "AUTH_ERROR"
+                self.last_error = "Invalid or unauthorized Groq API credentials."
+            else:
+                self.connection_status = "DEGRADED"
+                self.last_error = f"Groq /models returned HTTP {resp.status_code}."
         except Exception as e:
             self.last_error = redact_secrets(str(e), settings.GROQ_API_KEY)
 
