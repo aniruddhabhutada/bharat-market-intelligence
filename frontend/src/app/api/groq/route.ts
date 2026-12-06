@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 // Server-side only environment variables (NEVER exposed via NEXT_PUBLIC_*)
 const GROQ_API_KEY = (process.env.GROQ_API_KEY || "").trim();
 const GROQ_BASE_URL = (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
-const GROQ_MODEL = (process.env.GROQ_MODEL || "llama-3.3-70b-versatile").trim();
+const GROQ_MODEL = (process.env.GROQ_MODEL || "openai/gpt-oss-120b").trim();
+const NON_CHAT_TOKENS = ["whisper", "orpheus", "prompt-guard", "safeguard", "tts"];
 
 export async function GET(req: NextRequest) {
   const configured = Boolean(GROQ_API_KEY && GROQ_API_KEY !== "your_groq_api_key_here");
@@ -101,14 +102,9 @@ export async function POST(req: NextRequest) {
 
     const activeModel = typeof model_override === "string" && model_override.trim() ? model_override.trim() : GROQ_MODEL;
 
-    const res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${GROQ_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: activeModel,
+    const buildReqBody = (modelId: string) =>
+      JSON.stringify({
+        model: modelId,
         messages: [
           {
             role: "system",
@@ -121,8 +117,45 @@ export async function POST(req: NextRequest) {
         temperature,
         max_tokens,
         response_format: { type: "json_object" },
-      }),
+      });
+
+    let res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: buildReqBody(activeModel),
     });
+
+    // If configured model returns 404, resolve an active chat model from /models
+    if (res.status === 404) {
+      try {
+        const mRes = await fetch(`${GROQ_BASE_URL}/models`, {
+          headers: { Authorization: `Bearer ${GROQ_API_KEY}` },
+        });
+        if (mRes.ok) {
+          const mJson = await mRes.json();
+          const avail: string[] = (mJson?.data || [])
+            .map((m: any) => String(m?.id || ""))
+            .filter((id: string) => id && id !== activeModel && !NON_CHAT_TOKENS.some((t) => id.toLowerCase().includes(t)));
+          const preferred = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "llama-3.3-70b-versatile"];
+          const nextModel = preferred.find((p) => avail.includes(p)) || avail[0];
+          if (nextModel) {
+            res = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${GROQ_API_KEY}`,
+                "Content-Type": "application/json",
+              },
+              body: buildReqBody(nextModel),
+            });
+          }
+        }
+      } catch {
+        // Ignore fallback discovery failure
+      }
+    }
 
     if (!res.ok) {
       return NextResponse.json(

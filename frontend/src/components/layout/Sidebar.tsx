@@ -20,7 +20,6 @@ import {
   CircleHelp,
   ChevronDown,
   ChevronUp,
-  Heart,
   Newspaper,
   Dna,
   FileSpreadsheet,
@@ -60,95 +59,90 @@ interface SidebarProps {
 interface NavItem {
   id: ViewType;
   label: string;
-  sub?: string;
   icon: LucideIcon;
+  badge?: string;
 }
 
-/* ─── MAIN Section ───────────────────────────────────────────────────────── */
+/* ─── MENU Section ───────────────────────────────────────────────────────── */
 const MAIN_NAV: NavItem[] = [
-  { id: "dashboard",  label: "Home",           sub: "Market overview",        icon: Home },
-  { id: "live",       label: "Market Today",   sub: "Live prices & trends",   icon: ChartNoAxesCombined },
-  { id: "screener",   label: "Explore Stocks", sub: "Find & compare stocks",  icon: Search },
-  { id: "watchlist",  label: "My Watchlist",   sub: "Saved stock watchlist",  icon: Bookmark },
-  { id: "learn",      label: "Learn",          sub: "Plain-English guide",    icon: GraduationCap },
+  { id: "dashboard", label: "Overview",       icon: Home },
+  { id: "live",      label: "Market Today",   icon: ChartNoAxesCombined },
+  { id: "screener",  label: "Explore Stocks", icon: Search },
+  { id: "watchlist", label: "Watchlist",      icon: Bookmark },
+  { id: "learn",     label: "Learn Guide",    icon: GraduationCap },
 ];
 
-/* ─── AI INTELLIGENCE Section (v2.0 Connected Engines) ───────────────────── */
+/* ─── AI INTELLIGENCE Section ────────────────────────────────────────────── */
 const AI_INTELLIGENCE_NAV: NavItem[] = [
-  { id: "market-story",          label: "Market Story",          sub: "Why the market moved today",  icon: Newspaper },
-  { id: "stock-dna",             label: "Stock DNA",             sub: "5-dimension company profile", icon: Dna },
-  { id: "earnings-intelligence", label: "Earnings Intelligence", sub: "Quarterly results & filings", icon: FileSpreadsheet },
-  { id: "research-copilot",      label: "AI Research Copilot",   sub: "Evidence-backed Q&A",         icon: Bot },
+  { id: "market-story",          label: "Market Story",          icon: Newspaper, badge: "AI" },
+  { id: "stock-dna",             label: "Stock DNA",             icon: Dna },
+  { id: "earnings-intelligence", label: "Earnings Intelligence", icon: FileSpreadsheet },
+  { id: "research-copilot",      label: "Research Copilot",      icon: Bot, badge: "Ask" },
 ];
 
 /* ─── RESEARCH Section ───────────────────────────────────────────────────── */
 const RESEARCH_NAV: NavItem[] = [
-  { id: "stock",     label: "Stock Analysis",      sub: "In-depth equity dossier",    icon: BarChart3 },
-  { id: "screener",  label: "Stock Screener",      sub: "Quantitative filters",       icon: SlidersHorizontal },
-  { id: "indices",   label: "Technical Analysis",  sub: "Support, resistance & trend",icon: ChartLine },
-  { id: "stock",     label: "Fundamental Analysis",sub: "Financial health & valuation",icon: Scale },
-  { id: "sectors",   label: "Sector Analysis",     sub: "Sector rotation heatmap",    icon: PieChart },
-  { id: "fiidii",    label: "FII/DII Analysis",    sub: "Institutional cash flows",   icon: TrendingUp },
-  { id: "reports",   label: "Market Reports",      sub: "Morning & closing dossiers", icon: FileText },
+  { id: "stock",    label: "Stock Analysis",     icon: BarChart3 },
+  { id: "screener", label: "Stock Screener",     icon: SlidersHorizontal },
+  { id: "indices",  label: "Technical Charts",   icon: ChartLine },
+  { id: "stock",    label: "Fundamentals",       icon: Scale },
+  { id: "sectors",  label: "Sector Heatmap",     icon: PieChart },
+  { id: "fiidii",   label: "FII / DII Flows",    icon: TrendingUp },
+  { id: "reports",  label: "Market Reports",     icon: FileText },
 ];
 
-/* ─── PERSONAL Section ───────────────────────────────────────────────────── */
-const PERSONAL_NAV: (NavItem & { action?: "help" })[] = [
-  { id: "portfolio", label: "My Portfolio",    sub: "Holdings & performance",  icon: Wallet },
-  { id: "watchlist", label: "Saved Research",   sub: "Bookmarked analysis",     icon: BookmarkCheck },
-  { id: "settings",  label: "Settings",         sub: "Preferences & API keys",  icon: Settings },
+/* ─── WORKSPACE Section ──────────────────────────────────────────────────── */
+const PERSONAL_NAV: NavItem[] = [
+  { id: "portfolio", label: "Portfolio Research", icon: Wallet },
+  { id: "news",      label: "Exchange Filings",   icon: BookmarkCheck },
+  { id: "settings",  label: "Settings & AI",      icon: Settings },
 ];
 
 interface NavButtonProps {
   icon: LucideIcon;
   label: string;
-  sub?: string;
+  badge?: string;
   isActive: boolean;
   onClick: () => void;
-  compact?: boolean;
 }
 
 const NavButton: React.FC<NavButtonProps> = ({
   icon: Icon,
   label,
-  sub,
+  badge,
   isActive,
   onClick,
-  compact
 }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`w-full flex items-center space-x-3 px-3 rounded-xl text-left transition-all group ${
-      compact ? "py-2" : "py-2.5"
-    } ${
+    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition-all group ${
       isActive
-        ? "bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] font-semibold"
-        : "text-[#172B4D] dark:text-[#F4F6FB] hover:bg-[#F5F7FB] dark:hover:bg-[#19253C]"
+        ? "bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] dark:text-[#4D84FF] font-semibold shadow-[inset_0_0_0_1px_rgba(38,104,255,0.14)]"
+        : "text-[#475569] dark:text-[#94A3B8] hover:bg-[#F8FAFC] dark:hover:bg-[#17233B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]"
     }`}
   >
-    <div
-      className={`flex-shrink-0 flex items-center justify-center rounded-lg transition-colors ${
-        compact ? "h-7 w-7" : "h-8 w-8"
-      } ${
-        isActive
-          ? "bg-[#315EFB]/10 dark:bg-[#4D74FB]/20 text-[#315EFB] dark:text-[#4D74FB]"
-          : "text-[#667085] dark:text-[#97A3B6] group-hover:text-[#315EFB] dark:group-hover:text-[#4D74FB] group-hover:bg-[#EEF3FC] dark:group-hover:bg-[#1A2844]"
-      }`}
-    >
-      <Icon className={compact ? "h-4 w-4" : "h-4 w-4"} />
+    <div className="flex items-center space-x-2.5 min-w-0">
+      <Icon
+        className={`h-4 w-4 shrink-0 transition-colors ${
+          isActive
+            ? "text-[#2668FF] dark:text-[#4D84FF]"
+            : "text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC]"
+        }`}
+      />
+      <span className="truncate text-[13.5px] tracking-[-0.01em]">{label}</span>
     </div>
-
-    <div className="min-w-0 flex-1">
-      <div className={`truncate tracking-tight ${compact ? "text-xs" : "text-sm"} ${isActive ? "font-semibold" : "font-medium"}`}>
-        {label}
-      </div>
-      {sub && !compact && (
-        <div className="text-[11px] text-[#667085] dark:text-[#97A3B6] truncate">
-          {sub}
-        </div>
-      )}
-    </div>
+    {badge && (
+      <span
+        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+          isActive
+            ? "bg-[#2668FF] text-white"
+            : "bg-[#F3F6FF] dark:bg-[#1E2C45] text-[#2668FF] dark:text-[#4D84FF]"
+        }`}
+      >
+        {badge}
+      </span>
+    )}
   </button>
 );
 
@@ -169,66 +163,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpenMobile && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-40 bg-[#172B4D]/40 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-40 bg-[#0F172A]/35 backdrop-blur-xs md:hidden"
         />
       )}
 
-      {/* Sidebar Panel */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
           isOpenMobile ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
-        <div className="flex h-14 items-center justify-between border-b border-[#E5EAF2] dark:border-[#1F2E47] px-4">
-          <div className="flex items-center space-x-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#315EFB] font-bold text-white text-sm shadow-sm">
+        <div className="flex h-15 items-center justify-between px-4 border-b border-[#E6EAF2]/80 dark:border-[#1E2C45]">
+          <button
+            type="button"
+            onClick={() => handleSelect("dashboard")}
+            className="flex items-center space-x-2.5 text-left group"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#2668FF] to-[#1D51CC] font-bold text-white text-sm shadow-[0_4px_12px_-2px_rgba(38,104,255,0.4)]">
               भ
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="text-xs font-bold tracking-wider text-[#172B4D] dark:text-[#F4F6FB]">
-                BHARAT MARKET
+              <span className="text-[13.5px] font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Bharat Market
               </span>
-              <span className="text-[10px] font-medium text-[#667085] dark:text-[#97A3B6]">
-                Intelligence Platform
+              <span className="text-[10.5px] font-medium text-[#94A3B8]">
+                Intelligence 2.0
               </span>
             </div>
-          </div>
-        </div>
-
-        {/* Experience Mode State Indicator */}
-        <div className="px-4 py-2 border-b border-[#E5EAF2] dark:border-[#1F2E47] bg-[#F5F7FB] dark:bg-[#0B111E]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[#667085] dark:text-[#97A3B6]">
-              Experience Mode:
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
-                isBeginner
-                  ? "bg-[#E8F7F3] text-[#14866D] border border-[#B3E3D7]"
-                  : "bg-[#EEF3FC] text-[#315EFB] border border-[#CAD9FB]"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isBeginner ? "bg-[#14866D]" : "bg-[#315EFB]"
-                }`}
-              />
-              {isBeginner ? "Simple View" : "Advanced View"}
-            </span>
-          </div>
+          </button>
         </div>
 
         {/* Navigation Sections */}
-        <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-4 no-scrollbar">
-          {/* MAIN */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 no-scrollbar">
+          {/* MENU */}
           <div>
-            <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#97A3B6]">
-              Main
+            <div className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+              Menu
             </div>
             <div className="space-y-0.5">
               {MAIN_NAV.map((item) => (
@@ -236,7 +209,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={item.id}
                   icon={item.icon}
                   label={item.label}
-                  sub={item.sub}
                   isActive={currentView === item.id}
                   onClick={() => handleSelect(item.id)}
                 />
@@ -244,9 +216,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </div>
 
-          {/* AI INTELLIGENCE (v2.0) */}
-          <div className="pt-1">
-            <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#315EFB] dark:text-[#4D74FB]">
+          {/* AI INTELLIGENCE */}
+          <div>
+            <div className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#2668FF] dark:text-[#4D84FF]">
               AI Intelligence
             </div>
             <div className="space-y-0.5">
@@ -255,23 +227,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={item.id}
                   icon={item.icon}
                   label={item.label}
-                  sub={item.sub}
+                  badge={item.badge}
                   isActive={currentView === item.id}
                   onClick={() => handleSelect(item.id)}
-                  compact
                 />
               ))}
             </div>
           </div>
 
-          {/* RESEARCH (Collapsible) */}
-          <div className="pt-1">
+          {/* RESEARCH */}
+          <div>
             <button
               type="button"
               onClick={() => setResearchOpen((o) => !o)}
-              className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#97A3B6] hover:bg-[#F5F7FB] dark:hover:bg-[#19253C] transition-colors"
+              className="w-full flex items-center justify-between px-3 py-1 rounded-lg text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8] hover:text-[#475569] dark:hover:text-[#F8FAFC] transition-colors"
             >
-              <span>Research</span>
+              <span>Research Tools</span>
               {researchOpen ? (
                 <ChevronUp className="h-3.5 w-3.5" />
               ) : (
@@ -286,20 +257,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={`${item.id}-${idx}`}
                     icon={item.icon}
                     label={item.label}
-                    sub={item.sub}
                     isActive={currentView === item.id}
                     onClick={() => handleSelect(item.id)}
-                    compact
                   />
                 ))}
               </div>
             )}
           </div>
 
-          {/* PERSONAL */}
-          <div className="pt-1">
-            <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#667085] dark:text-[#97A3B6]">
-              Personal
+          {/* WORKSPACE */}
+          <div>
+            <div className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+              Workspace
             </div>
             <div className="space-y-0.5">
               {PERSONAL_NAV.map((item) => (
@@ -307,50 +276,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   key={item.id}
                   icon={item.icon}
                   label={item.label}
-                  sub={item.sub}
                   isActive={currentView === item.id}
                   onClick={() => handleSelect(item.id)}
-                  compact
                 />
               ))}
 
-              {/* Help button */}
               <button
                 type="button"
                 onClick={() => {
                   if (onOpenHelp) onOpenHelp();
                   else handleSelect("learn");
                 }}
-                className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left transition-all text-[#172B4D] dark:text-[#F4F6FB] hover:bg-[#F5F7FB] dark:hover:bg-[#19253C] group"
+                className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-xl text-left transition-all text-[#475569] dark:text-[#94A3B8] hover:bg-[#F8FAFC] dark:hover:bg-[#17233B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] group"
               >
-                <div className="flex-shrink-0 flex items-center justify-center rounded-lg h-7 w-7 text-[#667085] dark:text-[#97A3B6] group-hover:text-[#315EFB] dark:group-hover:text-[#4D74FB] group-hover:bg-[#EEF3FC] dark:group-hover:bg-[#1A2844] transition-colors">
-                  <CircleHelp className="h-4 w-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate tracking-tight text-xs font-medium">
-                    Help &amp; Documentation
-                  </div>
-                </div>
+                <CircleHelp className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC]" />
+                <span className="truncate text-[13.5px] tracking-[-0.01em]">Data Sources &amp; Help</span>
               </button>
             </div>
           </div>
         </nav>
 
-        {/* Footer Attribution */}
-        <div className="border-t border-[#E5EAF2] dark:border-[#1F2E47] p-3">
-          <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] p-2.5 text-[11px] text-[#667085] dark:text-[#97A3B6] border border-[#E5EAF2] dark:border-[#1F2E47]">
-            <div className="flex items-center space-x-1 font-medium text-[#172B4D] dark:text-[#F4F6FB]">
-              <span>Made with</span>
-              <Heart className="h-3 w-3 text-red-500 fill-current inline mx-0.5" />
-              <span>by</span>
-              <strong className="text-[#315EFB] dark:text-[#4D74FB] font-semibold">
-                Aniruddha Bhutada
-              </strong>
-            </div>
-            <p className="mt-0.5 text-[10px] text-[#667085] dark:text-[#97A3B6]">
-              Indian Equity Research Assistant
-            </p>
-          </div>
+        {/* Quiet Workspace Status Footer */}
+        <div className="border-t border-[#E6EAF2]/80 dark:border-[#1E2C45] px-4 py-3 flex items-center justify-between text-[11px] text-[#94A3B8]">
+          <span className="truncate font-medium text-[#475569] dark:text-[#94A3B8]">
+            Aniruddha Bhutada
+          </span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+              isBeginner
+                ? "bg-[#F0FDF4] text-[#16A34A] dark:bg-emerald-950/50 dark:text-emerald-400"
+                : "bg-[#F3F6FF] text-[#2668FF] dark:bg-[#16233E] dark:text-[#4D84FF]"
+            }`}
+          >
+            {isBeginner ? "Simple" : "Pro"}
+          </span>
         </div>
       </aside>
     </>

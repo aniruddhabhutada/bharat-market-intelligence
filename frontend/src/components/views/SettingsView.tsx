@@ -149,18 +149,20 @@ export const SettingsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 p-4 max-w-7xl mx-auto">
+    <div className="space-y-6 p-4 sm:p-7 max-w-[1320px] mx-auto">
       {/* Header */}
-      <div className="border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-3">
-        <div className="flex items-center space-x-2">
-          <Settings className="h-5 w-5 text-[#315EFB] dark:text-[#4D74FB]" />
-          <h1 className="text-base font-bold uppercase tracking-wider text-[#172B4D] dark:text-[#F4F6FB]">
-            Platform Settings & Quantitative Backtesting Lab
-          </h1>
+      <div className="syncliq-card p-5 sm:p-6 flex items-start space-x-3.5">
+        <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] border border-[#DCE6FF] dark:border-[#274072] text-[#2668FF] dark:text-[#4D84FF] flex items-center justify-center shrink-0">
+          <Settings className="h-5 w-5" />
         </div>
-        <p className="text-xs text-[#667085] dark:text-[#97A3B6] mt-0.5">
-          Configure offline deterministic AI models, scheduler intervals, and simulate technical strategies with Indian cost friction.
-        </p>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F8FAFC] tracking-[-0.025em]">
+            Platform Settings &amp; Quantitative Lab
+          </h1>
+          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] mt-0.5">
+            Verify Groq AI connectivity, backend data bridge health, display mode, and run Indian market strategy backtests.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -91,26 +91,26 @@ export const MarketStoryView: React.FC<MarketStoryViewProps> = ({
   ];
 
   return (
-    <div className="space-y-5 p-3 sm:p-6 max-w-7xl mx-auto">
+    <div className="space-y-6 p-4 sm:p-7 max-w-[1320px] mx-auto">
       {/* Header & Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-4">
-        <div className="flex items-start space-x-3">
-          <div className="h-10 w-10 rounded-xl bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center shrink-0">
+      <div className="syncliq-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start space-x-3.5">
+          <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] border border-[#DCE6FF] dark:border-[#274072] text-[#2668FF] dark:text-[#4D84FF] flex items-center justify-center shrink-0">
             <Newspaper className="h-5 w-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#172B4D] dark:text-[#F4F6FB] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F8FAFC] tracking-[-0.025em]">
                 Market Story Engine
               </h1>
               {story?.data_quality && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#E8F7F3] dark:bg-emerald-950/60 text-[#14866D] dark:text-emerald-400 border border-[#B3E3D7] dark:border-emerald-800/60">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#F0FDF4] dark:bg-emerald-950/60 text-[#16A34A] dark:text-emerald-400 border border-[#BBF7D0] dark:border-emerald-800/60">
                   <ShieldCheck className="h-3 w-3" />
-                  <span>DATA QUALITY: {story.data_quality}</span>
+                  <span>Verified: {story.data_quality}</span>
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-[#667085] dark:text-[#97A3B6] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] mt-0.5">
               Evidence-backed explanation of what happened in the Indian stock market, why sectors moved, and supporting filings.
             </p>
           </div>
@@ -118,7 +118,7 @@ export const MarketStoryView: React.FC<MarketStoryViewProps> = ({
 
         {/* Mode Tabs & Actions */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] p-1 border border-[#E5EAF2] dark:border-[#1F2E47]">
+          <div className="inline-flex rounded-full bg-[#F1F5F9] dark:bg-[#090E1A] p-1 border border-[#E6EAF2] dark:border-[#1E2C45]">
             {[
               { id: "PRE_MARKET", label: "Pre-Market" },
               { id: "INTRADAY", label: "Intraday" },
@@ -128,10 +128,10 @@ export const MarketStoryView: React.FC<MarketStoryViewProps> = ({
                 key={m.id}
                 type="button"
                 onClick={() => setStoryMode(m.id as any)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                   storyMode === m.id
-                    ? "bg-white dark:bg-[#131C2E] text-[#315EFB] dark:text-[#4D74FB] shadow-xs"
-                    : "text-[#667085] dark:text-[#97A3B6] hover:text-[#172B4D] dark:hover:text-[#F4F6FB]"
+                    ? "bg-white dark:bg-[#17233B] text-[#0F172A] dark:text-[#F8FAFC] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                    : "text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]"
                 }`}
               >
                 {m.label}
@@ -144,14 +144,14 @@ export const MarketStoryView: React.FC<MarketStoryViewProps> = ({
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
             aria-label="Select historical trading date"
-            className="rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] px-2.5 py-1.5 text-xs text-[#172B4D] dark:text-[#F4F6FB]"
+            className="rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#F8FAFC] dark:bg-[#090E1A] px-3.5 py-1.5 text-xs text-[#0F172A] dark:text-[#F8FAFC]"
           />
 
           <button
             type="button"
             onClick={() => loadStory(storyMode, selectedDate, true)}
             disabled={loading}
-            className="inline-flex items-center space-x-1.5 rounded-xl bg-[#315EFB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-600 transition shadow-xs disabled:opacity-60"
+            className="syncliq-btn-primary inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-semibold disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh Story</span>
@@ -179,8 +179,21 @@ export const MarketStoryView: React.FC<MarketStoryViewProps> = ({
       )}
 
       {errorMsg && (
-        <div className="rounded-xl border border-red-200 dark:border-red-800/50 bg-red-50 dark:bg-red-950/30 p-4 text-xs text-[#D94B50] dark:text-red-400">
-          {errorMsg}
+        <div className="syncliq-card border-[#FDE68A] dark:border-amber-800/50 bg-[#FFFBEB] dark:bg-amber-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#92400E] dark:text-amber-300">
+          <div className="flex items-start space-x-2.5">
+            <AlertTriangle className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold">Market Story backend is waking up or temporarily unreachable</p>
+              <p className="opacity-85 mt-0.5">{errorMsg} Cloud instances spin down during inactivity and usually respond within 30–50s.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadStory(storyMode, selectedDate, true)}
+            className="rounded-full bg-[#0F172A] text-white px-4 py-1.5 font-semibold shrink-0 hover:bg-[#1E293B] transition cursor-pointer"
+          >
+            Retry Connection
+          </button>
         </div>
       )}
 

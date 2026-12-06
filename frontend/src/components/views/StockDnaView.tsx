@@ -93,18 +93,18 @@ export const StockDnaView: React.FC<StockDnaViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 p-3 sm:p-6 max-w-7xl mx-auto">
+    <div className="space-y-6 p-4 sm:p-7 max-w-[1320px] mx-auto">
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-4">
-        <div className="flex items-start space-x-3">
-          <div className="h-10 w-10 rounded-xl bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center shrink-0">
+      <div className="syncliq-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start space-x-3.5">
+          <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] border border-[#DCE6FF] dark:border-[#274072] text-[#2668FF] dark:text-[#4D84FF] flex items-center justify-center shrink-0">
             <Dna className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#172B4D] dark:text-[#F4F6FB] tracking-tight">
-              Stock DNA &amp; Multi-Company Comparison
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F8FAFC] tracking-[-0.025em]">
+              Stock DNA &amp; Peer Comparison
             </h1>
-            <p className="text-xs sm:text-sm text-[#667085] dark:text-[#97A3B6] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] mt-0.5">
               Evaluate Business Quality, Growth, Valuation, Momentum, and Risk Resilience on a transparent 0–100 scale.
             </p>
           </div>
@@ -112,25 +112,25 @@ export const StockDnaView: React.FC<StockDnaViewProps> = ({
 
         <form onSubmit={handleSearch} className="flex items-center space-x-2">
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search NSE symbol (e.g. INFY)"
-              className="pl-8 pr-3 py-2 rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] text-xs text-[#172B4D] dark:text-[#F4F6FB] w-52 focus:outline-none focus:border-[#315EFB]"
+              className="pl-9 pr-4 py-2 rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#F8FAFC] dark:bg-[#090E1A] text-xs text-[#0F172A] dark:text-[#F8FAFC] w-52 focus:outline-none focus:border-[#2668FF]"
             />
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-[#315EFB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-600 transition"
+            className="syncliq-btn-primary px-4 py-2 text-xs font-semibold cursor-pointer"
           >
             Analyse DNA
           </button>
           <button
             type="button"
             onClick={() => loadDna(symbol, true)}
-            className="rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-2 text-[#667085] hover:text-[#315EFB]"
+            className="rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] p-2 text-[#475569] hover:text-[#2668FF] transition"
             title="Recalculate DNA"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />

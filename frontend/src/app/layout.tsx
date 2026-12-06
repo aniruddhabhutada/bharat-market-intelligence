@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#315EFB",
+  themeColor: "#2668FF",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1
@@ -44,7 +44,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="light h-full" suppressHydrationWarning>
-      <body className={`${inter.className} ${inter.variable} h-full antialiased overflow-hidden transition-colors duration-200`}>
+      <body className={`${inter.className} ${inter.variable} min-h-full antialiased transition-colors duration-200`}>
         <ThemeProvider>
           <ExperienceModeProvider>
             {children}

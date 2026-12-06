@@ -20,10 +20,13 @@ from .validator import AIOutputValidator, redact_secrets
 logger = logging.getLogger("bharat_market_intelligence.groq")
 
 DEFAULT_SUPPORTED_MODELS = [
-    {"id": "llama-3.3-70b-versatile", "label": "Llama 3.3 70B Versatile (Recommended Research)"},
-    {"id": "llama-3.1-8b-instant", "label": "Llama 3.1 8B Instant (Ultra-Fast Summaries)"},
-    {"id": "mixtral-8x7b-32768", "label": "Mixtral 8x7B 32K"},
+    {"id": "openai/gpt-oss-120b", "label": "OpenAI GPT-OSS 120B (Recommended Research)"},
+    {"id": "openai/gpt-oss-20b", "label": "OpenAI GPT-OSS 20B (Fast Research)"},
+    {"id": "qwen/qwen3.8-27b", "label": "Qwen 3.8 27B (Alibaba Cloud)"},
+    {"id": "llama-3.3-70b-versatile", "label": "Llama 3.3 70B Versatile"},
 ]
+
+_NON_CHAT_TOKENS = ("whisper", "orpheus", "prompt-guard", "safeguard", "tts")
 
 
 class GroqResearchClient:
@@ -100,7 +103,7 @@ class GroqResearchClient:
                 models = [
                     {"id": m["id"], "label": f"{m['id']} ({m.get('owned_by', 'Groq')})", "active": m.get("active", True)}
                     for m in raw_data
-                    if m.get("active", True) and "whisper" not in m["id"].lower()
+                    if m.get("active", True) and not any(tok in m["id"].lower() for tok in _NON_CHAT_TOKENS)
                 ]
                 self.connection_status = "CONNECTED"
                 self.last_error = None
@@ -236,6 +239,19 @@ class GroqResearchClient:
                         return self._unavailable_response(selected_model, prompt_version, last_err_msg, "AUTH_ERROR")
 
                     elif resp.status_code == 404:
+                        # Automatically discover an active chat model from Groq /models if configured model is disabled on this project
+                        avail = [
+                            m["id"]
+                            for m in self.list_available_models(force_refresh=True).get("models", [])
+                            if m.get("id") and m["id"] != selected_model and not any(tok in m["id"].lower() for tok in _NON_CHAT_TOKENS)
+                        ]
+                        preferred = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "llama-3.3-70b-versatile"]
+                        fallback_id = next((p for p in preferred if p in avail), avail[0] if avail else None)
+                        if fallback_id and attempt < max_retries - 1:
+                            logger.warning(f"Groq model '{selected_model}' unavailable (404); switching to verified active model '{fallback_id}'.")
+                            selected_model = fallback_id
+                            payload["model"] = fallback_id
+                            continue
                         self.connection_status = "MODEL_UNAVAILABLE"
                         last_err_msg = f"Configured model '{selected_model}' is unavailable on this Groq account."
                         self.last_error = last_err_msg

@@ -93,7 +93,7 @@ export const StockDNASection: React.FC<StockDNASectionProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-5 sm:p-6 shadow-sm space-y-5">
+    <div className="syncliq-card p-5 sm:p-6 space-y-5">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-4">
         <div className="flex items-start space-x-3">

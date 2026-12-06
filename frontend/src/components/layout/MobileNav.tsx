@@ -81,7 +81,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
     <>
       {/* ── Bottom Tab Bar ─────────────────────────────────────────────── */}
       <div className="fixed bottom-0 inset-x-0 z-40 md:hidden">
-        <nav className="flex h-16 items-center justify-around border-t border-[#E5EAF2] dark:border-[#1F2E47] bg-white/95 dark:bg-[#131C2E]/95 backdrop-blur-md px-1 safe-area-inset-bottom">
+        <nav className="flex h-16 items-center justify-around border-t border-[#E6EAF2] dark:border-[#1E2C45] bg-white/92 dark:bg-[#121B2E]/92 backdrop-blur-xl px-1 safe-area-inset-bottom">
           {PRIMARY_MOBILE_TABS.map(({ id, label, icon: Icon }) => {
             const isActive = currentView === id;
             return (
@@ -94,8 +94,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 <div
                   className={`flex h-8 w-10 items-center justify-center rounded-full transition-colors ${
                     isActive
-                      ? "bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB]"
-                      : "text-[#667085] dark:text-[#97A3B6]"
+                      ? "bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] dark:text-[#4D84FF]"
+                      : "text-[#64748B] dark:text-[#94A3B8]"
                   }`}
                 >
                   <Icon className="h-5 w-5" />
@@ -103,8 +103,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 <span
                   className={`text-[10px] tracking-tight ${
                     isActive
-                      ? "font-bold text-[#315EFB] dark:text-[#4D74FB]"
-                      : "text-[#667085] dark:text-[#97A3B6]"
+                      ? "font-semibold text-[#2668FF] dark:text-[#4D84FF]"
+                      : "text-[#64748B] dark:text-[#94A3B8]"
                   }`}
                 >
                   {label}
@@ -122,8 +122,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             <div
               className={`flex h-8 w-10 items-center justify-center rounded-full transition-colors ${
                 isMoreActive
-                  ? "bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB]"
-                  : "text-[#667085] dark:text-[#97A3B6]"
+                  ? "bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] dark:text-[#4D84FF]"
+                  : "text-[#64748B] dark:text-[#94A3B8]"
               }`}
             >
               <Menu className="h-5 w-5" />
@@ -131,8 +131,8 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             <span
               className={`text-[10px] tracking-tight ${
                 isMoreActive
-                  ? "font-bold text-[#315EFB] dark:text-[#4D74FB]"
-                  : "text-[#667085] dark:text-[#97A3B6]"
+                  ? "font-semibold text-[#2668FF] dark:text-[#4D84FF]"
+                  : "text-[#64748B] dark:text-[#94A3B8]"
               }`}
             >
               More

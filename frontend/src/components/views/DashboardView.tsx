@@ -2,23 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  TrendingUp,
-  TrendingDown,
-  Activity,
   Landmark,
-  ShieldCheck,
   ArrowUpRight,
   ArrowDownRight,
   RefreshCw,
-  Sparkles,
+  ArrowRight,
   ChevronRight,
-  Compass,
-  Layers,
-  BarChart2,
   BookOpen,
   Search,
-  CheckCircle2,
-  AlertTriangle,
   Laptop,
   Car,
   Pill,
@@ -29,6 +20,11 @@ import {
   Dna,
   FileSpreadsheet,
   Bot,
+  ShieldCheck,
+  SlidersHorizontal,
+  TrendingUp,
+  Sparkles,
+  CheckCircle2,
   LucideIcon
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -46,9 +42,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
 
   const [indices, setIndices] = useState<any[]>([]);
   const [fiiDii, setFiiDii] = useState<any>(null);
-  const [sectors, setSectors] = useState<any[]>([]);
   const [chartData, setChartData] = useState<any[]>([]);
-  const [selectedChartSym, setSelectedChartSym] = useState("NIFTY");
+  const [selectedChartSym, setSelectedChartSym] = useState("RELIANCE");
   const [news, setNews] = useState<any[]>([]);
   const [marketStory, setMarketStory] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -57,10 +52,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
   const loadData = async () => {
     setLoading(true);
     try {
-      const [idxRes, fdRes, secRes, chartRes, newsRes, storyRes] = await Promise.allSettled([
+      const [idxRes, fdRes, chartRes, newsRes, storyRes] = await Promise.allSettled([
         api.getIndices(),
         api.getFiiDii(5),
-        api.getSectors(),
         api.getChart("RELIANCE", 60),
         api.getNews(4),
         api.getMarketStory("EOD", isBeginner ? "simple" : "advanced")
@@ -68,7 +62,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
 
       if (idxRes.status === "fulfilled") setIndices(idxRes.value);
       if (fdRes.status === "fulfilled") setFiiDii(fdRes.value);
-      if (secRes.status === "fulfilled") setSectors(secRes.value.sectors || []);
       if (chartRes.status === "fulfilled") setChartData(chartRes.value.candles || []);
       if (newsRes.status === "fulfilled") setNews(newsRes.value || []);
       if (storyRes.status === "fulfilled") setMarketStory(storyRes.value);
@@ -81,6 +74,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
 
   useEffect(() => {
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChartChange = async (sym: string) => {
@@ -100,796 +94,936 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onSelectStock, onN
     }
   };
 
-  // Find primary benchmark index cards
   const nifty = indices.find((i) => i.symbol === "NIFTY" || i.name?.includes("NIFTY 50"));
   const bankNifty = indices.find((i) => i.symbol === "BANKNIFTY" || i.name?.includes("BANK"));
   const sensex = indices.find((i) => i.symbol === "SENSEX");
   const vix = indices.find((i) => i.symbol === "INDIAVIX" || i.name?.includes("VIX"));
 
-  // Curated research candidates (Non-promotional, balanced educational setups)
+  const benchmarkCards = [
+    {
+      term: "NIFTY 50",
+      label: "NIFTY 50",
+      exchange: "NSE Spot",
+      data: nifty,
+      defaultVal: 25144.3,
+      defaultChg: -155.05,
+      defaultPct: -0.61
+    },
+    {
+      term: "BANK NIFTY",
+      label: "BANK NIFTY",
+      exchange: "NSE Spot",
+      data: bankNifty,
+      defaultVal: 61034.1,
+      defaultChg: -484.4,
+      defaultPct: -0.79
+    },
+    {
+      term: "SENSEX",
+      label: "BSE SENSEX",
+      exchange: "BSE Spot",
+      data: sensex,
+      defaultVal: 81592.45,
+      defaultChg: -318.55,
+      defaultPct: -0.39
+    },
+    {
+      term: "INDIA VIX",
+      label: "INDIA VIX",
+      exchange: "Volatility",
+      data: vix,
+      defaultVal: 15.5,
+      defaultChg: -1.12,
+      defaultPct: -6.74,
+      isVix: true
+    }
+  ];
+
   const featuredOpportunities = [
     {
       symbol: "RELIANCE",
       name: "Reliance Industries",
-      setup: "Consolidation Range",
       sector: "Energy & Retail",
       price: 1339.7,
       pct: "+0.72%",
       isUp: true,
       tag: "Large-Cap Core",
       avatar: "RE",
-      thesis: "Stable retail operating cash flows and steady consumer telecom ARPU expansion.",
-      risk: "Crude refining margin compression and capex financing costs."
+      thesis: "Stable retail operating cash flows and steady telecom ARPU expansion.",
+      risk: "Refining margin compression and capex intensity."
     },
     {
       symbol: "TCS",
       name: "Tata Consultancy Services",
-      setup: "Quality Compounder",
       sector: "IT Services",
       price: 4150.0,
       pct: "+1.15%",
       isUp: true,
       tag: "ROCE 48%",
       avatar: "TC",
-      thesis: "Zero net debt, high cash return payout, and resilient cloud transition pipeline.",
-      risk: "Global enterprise IT discretionary spend deferrals."
+      thesis: "Zero net debt, high payout ratio, and resilient cloud migration pipeline.",
+      risk: "Global enterprise discretionary IT spend deferrals."
     },
     {
       symbol: "HDFCBANK",
       name: "HDFC Bank Limited",
-      setup: "Support Test",
       sector: "Banking & Finance",
       price: 1760.0,
       pct: "-0.38%",
       isUp: false,
       tag: "Credit Benchmark",
       avatar: "HD",
-      thesis: "Broad deposit franchise growth and corporate loan credit recovery.",
-      risk: "Net interest margin compression during deposit competition."
+      thesis: "Broad deposit franchise growth and corporate loan book recovery.",
+      risk: "Net interest margin pressure during deposit competition."
     }
   ];
 
-  // Friendly sector mapping with clean Lucide icons (No unicode emojis)
   const friendlySectors: { name: string; icon: LucideIcon; change: string; isUp: boolean; desc: string }[] = [
-    { name: "Banking", icon: Landmark, change: "+0.64%", isUp: true, desc: "Large private & PSU banks" },
-    { name: "Information Tech", icon: Laptop, change: "+1.12%", isUp: true, desc: "Software exporters (TCS, Infosys)" },
-    { name: "Automobiles", icon: Car, change: "+0.45%", isUp: true, desc: "Passenger & commercial vehicles" },
-    { name: "Pharmaceuticals", icon: Pill, change: "-0.28%", isUp: false, desc: "Formulations & healthcare" },
-    { name: "Energy & Oil", icon: Zap, change: "+0.31%", isUp: true, desc: "Refineries, power & utilities" },
-    { name: "FMCG (Consumer)", icon: ShoppingCart, change: "-0.15%", isUp: false, desc: "Household staples & foods" },
+    { name: "Banking", icon: Landmark, change: "+0.64%", isUp: true, desc: "Private & PSU lenders" },
+    { name: "IT Services", icon: Laptop, change: "+1.12%", isUp: true, desc: "Software exporters" },
+    { name: "Automobiles", icon: Car, change: "+0.45%", isUp: true, desc: "OEMs & EV mobility" },
+    { name: "Pharma", icon: Pill, change: "-0.28%", isUp: false, desc: "Formulations & care" },
+    { name: "Energy", icon: Zap, change: "+0.31%", isUp: true, desc: "Oil, power & grid" },
+    { name: "FMCG", icon: ShoppingCart, change: "-0.15%", isUp: false, desc: "Consumer staples" }
   ];
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 max-w-7xl mx-auto">
-      {/* ───────────────────────────────────────────────────────────
-          HERO SECTION: Purpose & Navigation Hub
-      ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-6 sm:p-8 shadow-xs">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] mb-3 border border-[#CAD9FB] dark:border-[#1F2E47]">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Independent Indian Equity Research</span>
-          </div>
+    <div className="w-full">
+      {/* ═══════════════════════════════════════════════════════════════════
+          1. SYNCLIQ CENTERED HERO SECTION
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden pt-12 pb-10 sm:pt-16 sm:pb-14 px-4 sm:px-6 lg:px-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[340px] w-[720px] rounded-full bg-[#2668FF]/10 blur-3xl dark:bg-[#4D84FF]/15"
+        />
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#172B4D] dark:text-[#F4F6FB] leading-tight">
-            Understand the Stock Market. Research with Confidence.
-          </h1>
-
-          <p className="mt-2 text-sm sm:text-base text-[#667085] dark:text-[#97A3B6] leading-relaxed">
-            Your intelligent Indian stock market research assistant. Understand market movements, analyse companies and discover stocks with clear, data-backed insights.
-          </p>
-
-          {/* Universal Search Field */}
-          <form onSubmit={handleSearchSubmit} className="mt-5 flex items-center space-x-2 max-w-xl">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#667085] dark:text-[#97A3B6]" />
-              <input
-                type="text"
-                placeholder="Search a company or stock symbol (e.g. Reliance, HDFC Bank, TCS, Infosys)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl text-xs sm:text-sm bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] text-[#172B4D] dark:text-[#F4F6FB] placeholder-[#8993A4] focus:outline-none focus:border-[#315EFB]"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#315EFB] hover:bg-[#204AE0] text-white text-xs sm:text-sm font-semibold transition active:scale-95 shrink-0 shadow-xs"
-            >
-              Analyse
-            </button>
-          </form>
-
-          {/* 3 Prominent User Actions */}
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button
-              type="button"
-              onClick={() => onNavigate("live")}
-              className="flex items-center space-x-2.5 p-3 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] hover:border-[#315EFB] hover:bg-[#EEF3FC] dark:hover:bg-[#1A2844] text-left transition group"
-            >
-              <div className="h-8 w-8 rounded-lg bg-[#315EFB]/10 text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center font-bold text-xs shrink-0">
-                1
-              </div>
-              <div>
-                <div className="text-xs font-bold text-[#172B4D] dark:text-[#F4F6FB] group-hover:text-[#315EFB]">
-                  Understand Today&apos;s Market
-                </div>
-                <div className="text-[11px] text-[#667085] dark:text-[#97A3B6]">
-                  What happened &amp; why
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectStock("RELIANCE")}
-              className="flex items-center space-x-2.5 p-3 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] hover:border-[#315EFB] hover:bg-[#EEF3FC] dark:hover:bg-[#1A2844] text-left transition group"
-            >
-              <div className="h-8 w-8 rounded-lg bg-[#315EFB]/10 text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center font-bold text-xs shrink-0">
-                2
-              </div>
-              <div>
-                <div className="text-xs font-bold text-[#172B4D] dark:text-[#F4F6FB] group-hover:text-[#315EFB]">
-                  Analyse a Stock
-                </div>
-                <div className="text-[11px] text-[#667085] dark:text-[#97A3B6]">
-                  Inspect financials &amp; health
-                </div>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate("screener")}
-              className="flex items-center space-x-2.5 p-3 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] hover:border-[#315EFB] hover:bg-[#EEF3FC] dark:hover:bg-[#1A2844] text-left transition group"
-            >
-              <div className="h-8 w-8 rounded-lg bg-[#315EFB]/10 text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center font-bold text-xs shrink-0">
-                3
-              </div>
-              <div>
-                <div className="text-xs font-bold text-[#172B4D] dark:text-[#F4F6FB] group-hover:text-[#315EFB]">
-                  Explore Stock Opportunities
-                </div>
-                <div className="text-[11px] text-[#667085] dark:text-[#97A3B6]">
-                  Filter by fundamental strength
-                </div>
-              </div>
-            </button>
-          </div>
-
-          {/* Welcoming Optional Introduction Link */}
-          <div className="mt-4 pt-3 border-t border-[#E5EAF2] dark:border-[#1F2E47] flex items-center justify-between text-xs">
-            <button
-              type="button"
-              onClick={() => onNavigate("learn")}
-              className="inline-flex items-center space-x-1.5 text-[#315EFB] dark:text-[#4D74FB] font-semibold hover:underline"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>New to investing? Start with our simple market guide.</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 0.5: COMPACT MARKET STORY & 4 AI ENGINES (v2.0)
-      ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#CAD9FB] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center space-x-2">
-            <span className="inline-flex items-center space-x-1 rounded-full bg-[#EEF3FC] dark:bg-[#1A2844] px-2.5 py-0.5 text-[11px] font-bold text-[#315EFB] dark:text-[#4D74FB]">
-              <Newspaper className="h-3 w-3" />
-              <span>TODAY&apos;S MARKET STORY</span>
-            </span>
-            {marketStory?.trading_date && (
-              <span className="text-[11px] font-mono text-[#667085] dark:text-[#97A3B6]">
-                {marketStory.trading_date} • {marketStory.data_quality || "Verified"}
-              </span>
-            )}
-          </div>
+        <div className="relative mx-auto max-w-4xl text-center">
+          {/* Announcement Pill */}
           <button
             type="button"
             onClick={() => onNavigate("market-story")}
-            className="inline-flex items-center space-x-1 text-xs font-semibold text-[#315EFB] hover:underline"
+            className="inline-flex items-center space-x-2 rounded-full border border-[#DCE6FF] dark:border-[#274072] bg-white dark:bg-[#121B2E] px-3 py-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[#2668FF] transition cursor-pointer"
           >
-            <span>Read Full Market Story</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="rounded-full bg-[#2668FF] px-2 py-0.5 text-[10px] font-bold text-white">
+              New
+            </span>
+            <span>AI Intelligence 2.0 is live across NSE &amp; BSE</span>
+            <ArrowRight className="h-3 w-3 text-[#2668FF]" />
           </button>
-        </div>
 
-        <div>
-          <h3 className="text-base font-bold text-[#172B4D] dark:text-[#F4F6FB]">
-            {marketStory?.headline || "Indian Equity Market Daily Narrative & Sector Breadth"}
-          </h3>
-          <p className="text-xs sm:text-sm text-[#667085] dark:text-[#97A3B6] mt-1 leading-relaxed">
-            {marketStory?.sections?.market_in_one_minute ||
-              "Explore verified index movements, institutional FII/DII flows, sector leadership, and corporate developments in plain English."}
+          {/* Editorial Hero Title */}
+          <h1 className="mt-6 text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-[-0.035em] text-[#0F172A] dark:text-[#F8FAFC] leading-[1.08]">
+            Run your Indian equity research from one calm dashboard.
+          </h1>
+
+          {/* Subtitle */}
+          <p className="mt-5 mx-auto max-w-2xl text-base sm:text-[18px] text-[#475569] dark:text-[#94A3B8] leading-relaxed font-normal">
+            Bharat Market Intelligence connects verified NSE/BSE prices, 5-dimension Stock DNA profiles, quarterly filings and evidence-backed AI narratives in one place.
           </p>
-        </div>
 
-        {/* 4 Connected AI Intelligence Engine Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
-          {[
-            { id: "market-story", title: "Market Story", desc: "Why NIFTY & sectors moved", icon: Newspaper },
-            { id: "stock-dna", title: "Stock DNA", desc: "5-dimension quality & compare", icon: Dna },
-            { id: "earnings-intelligence", title: "Earnings Intelligence", desc: "Quarterly results & PDF parser", icon: FileSpreadsheet },
-            { id: "research-copilot", title: "AI Research Copilot", desc: "Evidence-backed stock Q&A", icon: Bot }
-          ].map((eng) => {
-            const Icon = eng.icon;
-            return (
-              <button
-                key={eng.id}
-                type="button"
-                onClick={() => onNavigate(eng.id)}
-                className="flex items-center space-x-2.5 p-3 rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47] hover:border-[#315EFB] hover:bg-[#EEF3FC] dark:hover:bg-[#1A2844] text-left transition group"
-              >
-                <div className="h-8 w-8 rounded-lg bg-white dark:bg-[#131C2E] border border-[#E5EAF2] dark:border-[#1F2E47] text-[#315EFB] flex items-center justify-center shrink-0">
-                  <Icon className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#172B4D] dark:text-[#F4F6FB] group-hover:text-[#315EFB] truncate">
-                    {eng.title}
-                  </div>
-                  <div className="text-[10px] text-[#667085] dark:text-[#97A3B6] truncate">
-                    {eng.desc}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 1: TODAY'S MARKET BENCHMARKS
-      ─────────────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#172B4D] dark:text-[#F4F6FB] flex items-center space-x-1.5">
-              <span>Today&apos;s Major Indian Market Benchmarks</span>
-              <ExplainThis term="NIFTY 50" />
-            </h2>
-            <p className="text-xs text-[#667085] dark:text-[#97A3B6]">
-              Verified prices from National Stock Exchange (NSE) &amp; Bombay Stock Exchange (BSE).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={loadData}
-            disabled={loading}
-            className="flex items-center space-x-1.5 rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] px-3 py-1.5 text-xs font-semibold text-[#172B4D] dark:text-[#F4F6FB] hover:bg-[#F5F7FB] dark:hover:bg-[#1A2844] transition"
-          >
-            <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin text-[#315EFB]" : ""}`} />
-            <span className="hidden sm:inline">Refresh Data</span>
-          </button>
-        </div>
-
-        {/* 4 Index Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {[
-            {
-              term: "NIFTY 50",
-              label: "NIFTY 50",
-              exchange: "NSE",
-              data: nifty,
-              defaultVal: 25144.3,
-              defaultChg: -155.05,
-              defaultPct: -0.61,
-              positiveMsg: "The 50 major companies in this index are trading higher, reflecting steady buyer confidence across key sectors.",
-              negativeMsg: "Major bluechip companies faced mild profit-booking today, keeping the broad market index in consolidation."
-            },
-            {
-              term: "BANK NIFTY",
-              label: "BANK NIFTY",
-              exchange: "NSE",
-              data: bankNifty,
-              defaultVal: 61034.1,
-              defaultChg: -484.4,
-              defaultPct: -0.79,
-              positiveMsg: "Banking stocks are leading session gains, driven by steady credit demand and treasury yields.",
-              negativeMsg: "Financial institutions saw selling pressure as investors adjusted interest rate and margin expectations."
-            },
-            {
-              term: "SENSEX",
-              label: "BSE SENSEX",
-              exchange: "BSE",
-              data: sensex,
-              defaultVal: 81592.45,
-              defaultChg: -318.55,
-              defaultPct: -0.39,
-              positiveMsg: "The 30 large-cap enterprises on the Bombay Stock Exchange gained value compared to the previous close.",
-              negativeMsg: "Large-cap stocks listed on BSE recorded minor declines amid selective institutional rebalancing."
-            },
-            {
-              term: "INDIA VIX",
-              label: "INDIA VIX",
-              exchange: "NSE",
-              data: vix,
-              defaultVal: 15.5,
-              defaultChg: -1.12,
-              defaultPct: -6.74,
-              isVix: true,
-              positiveMsg: "Expected forward volatility softened today, suggesting orderly price action and reduced market anxiety.",
-              negativeMsg: "Forward volatility ticked higher, signaling that options traders are pricing in wider near-term price swings."
-            }
-          ].map((card, i) => {
-            const val = card.data?.price || card.defaultVal;
-            const chg = card.data?.change !== undefined ? card.data.change : card.defaultChg;
-            const pct = card.data?.pct_change !== undefined ? card.data.pct_change : card.defaultPct;
-            const isPos = chg >= 0;
-
-            return (
-              <div
-                key={i}
-                className="rounded-2xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-4 sm:p-5 shadow-xs hover:border-[#315EFB] transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-1.5">
-                      <span className="font-bold text-sm text-[#172B4D] dark:text-[#F4F6FB]">
-                        {card.label}
-                      </span>
-                      <ExplainThis term={card.term} />
-                    </div>
-                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#F5F7FB] dark:bg-[#1A2844] text-[#667085] dark:text-[#97A3B6]">
-                      {card.exchange}
-                    </span>
-                  </div>
-
-                  {/* Price & Change */}
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-xl sm:text-2xl font-bold font-mono text-[#172B4D] dark:text-[#F4F6FB] tabular-nums">
-                      ₹{val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                    <span
-                      className={`inline-flex items-center space-x-0.5 px-2 py-0.5 rounded-full text-xs font-bold font-mono tabular-nums ${
-                        card.isVix
-                          ? isPos ? "bg-[#FFF9EB] text-[#B45309]" : "bg-[#E8F7F3] text-[#14866D]"
-                          : isPos ? "bg-[#E8F7F3] text-[#14866D]" : "bg-[#FDF0F0] text-[#D94B50]"
-                      }`}
-                    >
-                      {isPos ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                      <span>{pct > 0 ? `+${pct.toFixed(2)}` : pct.toFixed(2)}%</span>
-                    </span>
-                  </div>
-
-                  {/* Plain English explanation */}
-                  {isBeginner && (
-                    <div className="mt-3 pt-2.5 border-t border-[#E5EAF2] dark:border-[#1F2E47] text-xs text-[#667085] dark:text-[#97A3B6] leading-relaxed">
-                      <p className="font-semibold text-[#172B4D] dark:text-[#F4F6FB] text-[11px] mb-0.5">
-                        What this means today:
-                      </p>
-                      <p>{isPos ? card.positiveMsg : card.negativeMsg}</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Day Range Bar in Advanced Mode */}
-                {!isBeginner && (
-                  <div className="mt-3 pt-2 border-t border-[#E5EAF2] dark:border-[#1F2E47]">
-                    <div className="flex justify-between items-center text-[10px] text-[#667085] dark:text-[#97A3B6] font-mono">
-                      <span>Low: ₹{(val * 0.995).toFixed(0)}</span>
-                      <span className="text-[#8993A4]">Day Range</span>
-                      <span>High: ₹{(val * 1.005).toFixed(0)}</span>
-                    </div>
-                    <div className="h-1.5 w-full bg-[#F5F7FB] dark:bg-[#0B111E] rounded-full mt-1 overflow-hidden">
-                      <div className="h-full bg-[#315EFB] rounded-full w-3/5" />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 2: MARKET IN SIMPLE WORDS
-      ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-3">
-          <div className="flex items-center space-x-2.5">
-            <div className="h-7 w-7 rounded-lg bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center">
-              <Compass className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-[#172B4D] dark:text-[#F4F6FB]">
-                Today&apos;s Market in Simple Words
-              </h2>
-              <span className="text-xs text-[#667085] dark:text-[#97A3B6]">
-                Objective overview based on verified exchange Bhavcopies and institutional cash flow data
-              </span>
-            </div>
-          </div>
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB]">
-            Updated Daily • Post Market Close
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] p-4 border border-[#E5EAF2] dark:border-[#1F2E47] space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#315EFB] dark:text-[#4D74FB]">
-              1. What Happened Today?
-            </span>
-            <p className="font-semibold text-[#172B4D] dark:text-[#F4F6FB] text-sm">
-              Consolidation Around Key Benchmark Levels
-            </p>
-            <p className="text-[#667085] dark:text-[#97A3B6] leading-relaxed">
-              The NIFTY 50 traded within a defined range around 25,100. While IT and selected healthcare companies saw steady institutional accumulation, profit-taking in heavyweight private banks kept headline index moves balanced.
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] p-4 border border-[#E5EAF2] dark:border-[#1F2E47] space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#14866D]">
-              2. Why Did It Happen?
-            </span>
-            <p className="font-semibold text-[#172B4D] dark:text-[#F4F6FB] text-sm">
-              Domestic Institutions Absorbing Outflows
-            </p>
-            <p className="text-[#667085] dark:text-[#97A3B6] leading-relaxed">
-              Foreign institutional investors recorded modest net selling in high-beta financials, while Indian mutual funds deployed retail SIP inflows to accumulate quality bluechips on declines, stabilizing broad market breadth.
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] p-4 border border-[#E5EAF2] dark:border-[#1F2E47] space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#B45309]">
-              3. What Should Investors Watch?
-            </span>
-            <p className="font-semibold text-[#172B4D] dark:text-[#F4F6FB] text-sm">
-              Corporate Earnings &amp; Currency Stability
-            </p>
-            <p className="text-[#667085] dark:text-[#97A3B6] leading-relaxed">
-              Upcoming quarterly earnings results will determine whether company valuations are supported by actual revenue expansion. Track USD/INR exchange rates and Brent crude levels for macroeconomic cues.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 3: SECTOR PERFORMANCE
-      ─────────────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#172B4D] dark:text-[#F4F6FB]">
-              Sector Performance — Which Industries Are Moving?
-            </h2>
-            <p className="text-xs text-[#667085] dark:text-[#97A3B6]">
-              Companies within the same industry often move together based on sector-wide demand trends.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("sectors")}
-            className="text-xs font-semibold text-[#315EFB] dark:text-[#4D74FB] hover:underline flex items-center space-x-1"
-          >
-            <span>View All 16 Sectors</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {friendlySectors.map((sec, idx) => {
-            const Icon = sec.icon;
-            return (
-              <div
-                key={idx}
-                onClick={() => onNavigate("sectors")}
-                className={`rounded-xl p-3.5 border transition cursor-pointer flex flex-col justify-between ${
-                  sec.isUp
-                    ? "bg-[#E8F7F3]/50 dark:bg-[#14866D]/10 border-[#B3E3D7] dark:border-[#14866D]/30 hover:border-[#14866D]"
-                    : "bg-[#FDF0F0]/50 dark:bg-[#D94B50]/10 border-[#F7C3C5] dark:border-[#D94B50]/30 hover:border-[#D94B50]"
-                }`}
-              >
-                <div>
-                  <div className="h-8 w-8 rounded-lg bg-white dark:bg-[#131C2E] flex items-center justify-center text-[#172B4D] dark:text-[#F4F6FB] shadow-xs">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <h3 className="font-bold text-xs sm:text-sm text-[#172B4D] dark:text-[#F4F6FB] mt-2">
-                    {sec.name}
-                  </h3>
-                  <p className="text-[10px] text-[#667085] dark:text-[#97A3B6] line-clamp-1 mt-0.5">
-                    {sec.desc}
-                  </p>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between pt-2 border-t border-[#E5EAF2]/60 dark:border-[#1F2E47]/60">
-                  <span
-                    className={`text-xs font-bold font-mono ${
-                      sec.isUp ? "text-[#14866D]" : "text-[#D94B50]"
-                    }`}
-                  >
-                    {sec.change}
-                  </span>
-                  <span className="text-[9px] uppercase font-bold text-[#8993A4]">
-                    {sec.isUp ? "Leader" : "Lagging"}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 4: STOCKS WORTH RESEARCHING
-      ─────────────────────────────────────────────────────────── */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#172B4D] dark:text-[#F4F6FB]">
-              Stocks Worth Researching (Educational Candidates)
-            </h2>
-            <p className="text-xs text-[#667085] dark:text-[#97A3B6]">
-              Highlighted companies identified through multi-factor fundamental screening tests. Not investment advice.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("screener")}
-            className="text-xs font-semibold text-[#315EFB] dark:text-[#4D74FB] hover:underline flex items-center space-x-1"
-          >
-            <span>Run Full Screener</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {featuredOpportunities.map((opp, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-5 shadow-xs hover:border-[#315EFB] transition flex flex-col justify-between space-y-4"
+          {/* Dual Centered CTA Row */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate("market-story")}
+              className="syncliq-btn-primary inline-flex items-center space-x-2 px-6 py-3 text-sm font-semibold cursor-pointer"
             >
-              <div>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="h-10 w-10 rounded-xl bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] flex items-center justify-center font-bold text-sm">
-                      {opp.avatar}
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm sm:text-base text-[#172B4D] dark:text-[#F4F6FB]">
-                        {opp.symbol}
-                      </h3>
-                      <p className="text-xs text-[#667085] dark:text-[#97A3B6]">{opp.name}</p>
-                    </div>
+              <span>Read Today&apos;s Market Story</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate("research-copilot")}
+              className="inline-flex items-center space-x-2 rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] px-6 py-3 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[#DCE6FF] hover:text-[#2668FF] transition cursor-pointer"
+            >
+              <Bot className="h-4 w-4 text-[#2668FF]" />
+              <span>Ask Research Copilot</span>
+            </button>
+          </div>
+
+          {/* Search Pill Bar */}
+          <form onSubmit={handleSearchSubmit} className="mt-7 mx-auto max-w-lg">
+            <div className="relative flex items-center rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] p-1.5 shadow-[0_2px_6px_rgba(15,23,42,0.04),0_12px_24px_-8px_rgba(15,23,42,0.06)] focus-within:border-[#2668FF]">
+              <Search className="ml-3.5 h-4 w-4 text-[#94A3B8] shrink-0" />
+              <input
+                type="text"
+                placeholder="Search any NSE stock (e.g. RELIANCE, TCS, HDFCBANK)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 bg-transparent px-3 py-1.5 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none border-0!"
+              />
+              <button
+                type="submit"
+                className="rounded-full bg-[#0F172A] dark:bg-[#2668FF] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1E293B] transition cursor-pointer shrink-0"
+              >
+                Analyse
+              </button>
+            </div>
+          </form>
+
+          {/* Trust & Quick Tickers Subtext */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+            <span className="inline-flex items-center space-x-1">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
+              <span>Verified Exchange Data</span>
+            </span>
+            <span>·</span>
+            <span>Simple &amp; Advanced Views</span>
+            <span>·</span>
+            <div className="inline-flex items-center space-x-1.5">
+              <span>Quick jump:</span>
+              {["RELIANCE", "TCS", "HDFCBANK", "INFY"].map((sym) => (
+                <button
+                  key={sym}
+                  type="button"
+                  onClick={() => onSelectStock(sym)}
+                  className="font-mono font-semibold text-[#2668FF] hover:underline cursor-pointer"
+                >
+                  {sym}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ═════════════════════════════════════════════════════════════════
+            2. SYNCLIQ FLOATING PRODUCT SHOWCASE WINDOW (LIVE DATA!)
+        ═════════════════════════════════════════════════════════════════ */}
+        <div className="relative mx-auto mt-10 max-w-[1160px] rounded-[24px] border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] p-3 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_24px_-8px_rgba(15,23,42,0.10),0_40px_72px_-32px_rgba(38,104,255,0.28)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Showcase Mini Workspace Sidebar Preview */}
+            <div className="hidden lg:flex lg:col-span-3 flex-col justify-between rounded-2xl bg-[#FAFAFA] dark:bg-[#090E1A] border border-[#E6EAF2] dark:border-[#1E2C45] p-4">
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2 px-2">
+                  <div className="h-6 w-6 rounded-lg bg-[#2668FF] text-white flex items-center justify-center text-xs font-bold">
+                    भ
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF3FC] dark:bg-[#1A2844] text-[#315EFB] dark:text-[#4D74FB] border border-[#CAD9FB] dark:border-[#1F2E47]">
-                    {opp.tag}
+                  <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    Research Desk
                   </span>
                 </div>
 
-                {/* Price and return */}
-                <div className="mt-3 flex items-baseline justify-between">
-                  <span className="text-lg font-bold font-mono text-[#172B4D] dark:text-[#F4F6FB] tabular-nums">
-                    ₹{opp.price.toFixed(2)}
-                  </span>
-                  <span
-                    className={`text-xs font-bold font-mono ${
-                      opp.isUp ? "text-[#14866D]" : "text-[#D94B50]"
-                    }`}
-                  >
-                    {opp.pct} today
-                  </span>
-                </div>
-
-                {/* Research thesis and primary risk */}
-                <div className="mt-3 space-y-2 text-xs">
-                  <div className="rounded-xl bg-[#F5F7FB] dark:bg-[#0B111E] p-2.5 border border-[#E5EAF2] dark:border-[#1F2E47]">
-                    <span className="font-bold text-[#172B4D] dark:text-[#F4F6FB]">Why Research This: </span>
-                    <span className="text-[#667085] dark:text-[#97A3B6]">{opp.thesis}</span>
+                <div className="space-y-1">
+                  <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                    AI Modules
                   </div>
-                  <div className="rounded-xl bg-[#FFF9EB] dark:bg-[#B45309]/10 p-2.5 border border-[#FEE8A2] dark:border-[#B45309]/30 text-[#B45309]">
-                    <span className="font-bold">Main Risk to Check: </span>
-                    <span>{opp.risk}</span>
-                  </div>
+                  {[
+                    { id: "market-story", label: "Market Story", icon: Newspaper, badge: "Live" },
+                    { id: "stock-dna", label: "Stock DNA", icon: Dna },
+                    { id: "earnings-intelligence", label: "Earnings Intel", icon: FileSpreadsheet },
+                    { id: "research-copilot", label: "AI Copilot", icon: Bot },
+                    { id: "screener", label: "Stock Screener", icon: SlidersHorizontal },
+                    { id: "fiidii", label: "FII / DII Flows", icon: TrendingUp },
+                  ].map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onNavigate(item.id)}
+                        className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition cursor-pointer ${
+                          idx === 0
+                            ? "bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] font-semibold"
+                            : "text-[#475569] dark:text-[#94A3B8] hover:bg-white dark:hover:bg-[#121B2E] hover:text-[#0F172A]"
+                        }`}
+                      >
+                        <span className="flex items-center space-x-2">
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{item.label}</span>
+                        </span>
+                        {item.badge && (
+                          <span className="rounded-full bg-[#2668FF] px-1.5 py-0.5 text-[9px] text-white font-semibold">
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E5EAF2] dark:border-[#1F2E47] flex items-center justify-between">
-                <span className="text-[11px] text-[#667085] dark:text-[#97A3B6]">{opp.sector}</span>
+              <div className="rounded-xl bg-white dark:bg-[#121B2E] border border-[#E6EAF2] dark:border-[#1E2C45] p-3 space-y-2">
+                <div className="text-[11px] font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Full Institutional Terminal
+                </div>
+                <p className="text-[10.5px] text-[#64748B] leading-snug">
+                  Access all 16 sector maps, technical indicators &amp; watchlists.
+                </p>
                 <button
                   type="button"
-                  onClick={() => onSelectStock(opp.symbol)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#315EFB] hover:bg-[#204AE0] text-white text-xs font-semibold transition active:scale-95 shadow-xs"
+                  onClick={() => onNavigate("live")}
+                  className="w-full rounded-full bg-[#0F172A] dark:bg-[#2668FF] py-1.5 text-[11px] font-semibold text-white hover:bg-[#1E293B] transition cursor-pointer"
                 >
-                  View Research Dossier &rarr;
+                  Launch Workspace
                 </button>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 5: IMPORTANT MARKET NEWS
-      ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-3">
-          <div>
-            <h2 className="text-base font-bold text-[#172B4D] dark:text-[#F4F6FB]">
-              Important Market Developments &amp; Filings
-            </h2>
-            <span className="text-xs text-[#667085] dark:text-[#97A3B6]">
-              Curated corporate releases from NSE exchange filings and regulatory disclosures
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("news")}
-            className="text-xs font-semibold text-[#315EFB] dark:text-[#4D74FB] hover:underline"
-          >
-            All Newsroom &rarr;
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {news.length === 0 ? (
-            <p className="text-xs text-[#667085] py-4">Fetching verified exchange disclosures...</p>
-          ) : (
-            news.map((item, i) => (
-              <div
-                key={i}
-                className="rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-[#F5F7FB] dark:bg-[#0B111E] p-4 space-y-2 hover:border-[#315EFB] transition"
-              >
-                <div className="flex items-center justify-between text-[10px] text-[#667085] dark:text-[#97A3B6]">
-                  <span className="font-semibold bg-white dark:bg-[#131C2E] px-2 py-0.5 rounded border border-[#E5EAF2] dark:border-[#1F2E47] text-[#172B4D] dark:text-[#F4F6FB]">
-                    {item.source || "Official Wire"}
-                  </span>
-                  <span>{item.category || "Economy"}</span>
+            {/* Right Interactive Live Dashboard Canvas */}
+            <div className="lg:col-span-9 space-y-4">
+              {/* Top Greeting & Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                <div>
+                  <div className="text-[11px] text-[#94A3B8] font-medium">
+                    NSE &amp; BSE Live Session
+                  </div>
+                  <h2 className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                    Indian Market Overview
+                  </h2>
                 </div>
-                <h4 className="font-bold text-xs sm:text-sm text-[#172B4D] dark:text-[#F4F6FB] line-clamp-2">
-                  {item.title}
-                </h4>
-                <p className="text-xs text-[#667085] dark:text-[#97A3B6] line-clamp-2 leading-relaxed">
-                  {item.summary}
-                </p>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
 
-      {/* ───────────────────────────────────────────────────────────
-          SECTION 6: LEARN WHILE YOU EXPLORE
-      ─────────────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#CAD9FB] dark:border-[#1F2E47] bg-[#EEF3FC]/50 dark:bg-[#1A2844]/30 p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <BookOpen className="h-5 w-5 text-[#315EFB] dark:text-[#4D74FB]" />
-            <h2 className="text-base font-bold text-[#172B4D] dark:text-[#F4F6FB]">
-              Learn While You Explore — Key Investing Concepts
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate("learn")}
-            className="text-xs font-semibold text-[#315EFB] dark:text-[#4D74FB] hover:underline"
-          >
-            Visit Knowledge Base &rarr;
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {[
-            { term: "NIFTY 50", label: "NIFTY 50", desc: "Top 50 companies index" },
-            { term: "PE Ratio", label: "P/E Ratio", desc: "Price paid per ₹1 profit" },
-            { term: "ROCE", label: "ROCE", desc: "Efficiency of total capital" },
-            { term: "Market Cap", label: "Market Cap", desc: "Total company market value" },
-            { term: "RSI", label: "RSI Momentum", desc: "Speed of price changes" },
-            { term: "FII", label: "FII & DII", desc: "Institutional investors" },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl bg-white dark:bg-[#131C2E] border border-[#E5EAF2] dark:border-[#1F2E47] p-3 text-center flex flex-col justify-between shadow-xs"
-            >
-              <div>
-                <h4 className="font-bold text-xs text-[#172B4D] dark:text-[#F4F6FB]">{item.label}</h4>
-                <p className="text-[10px] text-[#667085] dark:text-[#97A3B6] mt-0.5 leading-snug">{item.desc}</p>
-              </div>
-              <div className="mt-2.5 pt-2 border-t border-[#E5EAF2] dark:border-[#1F2E47] flex justify-center">
-                <ExplainThis term={item.term} />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ───────────────────────────────────────────────────────────
-          ADVANCED MODE: Candlestick Chart & Microstructure
-      ─────────────────────────────────────────────────────────── */}
-      {!isBeginner && (
-        <div className="space-y-4 pt-4 border-t border-[#E5EAF2] dark:border-[#1F2E47]">
-          <div className="flex items-center space-x-2">
-            <BarChart2 className="h-5 w-5 text-[#315EFB] dark:text-[#4D74FB]" />
-            <h2 className="text-base sm:text-lg font-bold text-[#172B4D] dark:text-[#F4F6FB]">
-              Advanced Technical Charting &amp; Microstructure Engine
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] px-3.5 py-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#172B4D] dark:text-[#F4F6FB]">
-                  Candlestick &amp; SMA Analysis: {selectedChartSym}
-                </span>
-                <div className="flex items-center space-x-1">
-                  {["NIFTY", "BANKNIFTY", "RELIANCE", "TCS", "HDFCBANK"].map((sym) => (
-                    <button
-                      key={sym}
-                      type="button"
-                      onClick={() => handleChartChange(sym)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                        selectedChartSym === sym
-                          ? "bg-[#315EFB] text-white"
-                          : "bg-[#F5F7FB] dark:bg-[#1A2844] text-[#667085] dark:text-[#97A3B6] hover:text-[#172B4D] dark:hover:text-[#F4F6FB]"
-                      }`}
-                    >
-                      {sym}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <FinancialChart symbol={selectedChartSym} candles={chartData} height={380} />
-            </div>
-
-            {/* Right: Institutional Flow Ledger */}
-            <div className="space-y-4">
-              <div className="rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] p-4 shadow-xs space-y-3">
-                <div className="flex items-center justify-between border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-2">
-                  <div className="flex items-center space-x-2">
-                    <Landmark className="h-4 w-4 text-[#14866D]" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#172B4D] dark:text-[#F4F6FB]">
-                      Institutional Cash Ledger
-                    </span>
+                <div className="flex items-center space-x-2">
+                  <div className="inline-flex rounded-full bg-[#F8FAFC] dark:bg-[#090E1A] p-0.5 border border-[#E6EAF2] dark:border-[#1E2C45]">
+                    {["RELIANCE", "TCS", "HDFCBANK", "NIFTY"].map((sym) => (
+                      <button
+                        key={sym}
+                        type="button"
+                        onClick={() => handleChartChange(sym)}
+                        className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition cursor-pointer ${
+                          selectedChartSym === sym
+                            ? "bg-white dark:bg-[#17233B] text-[#2668FF] shadow-xs"
+                            : "text-[#64748B] hover:text-[#0F172A]"
+                        }`}
+                      >
+                        {sym}
+                      </button>
+                    ))}
                   </div>
                   <button
                     type="button"
-                    onClick={() => onNavigate("fiidii")}
-                    className="text-[11px] font-semibold text-[#315EFB] dark:text-[#4D74FB] hover:underline"
+                    onClick={loadData}
+                    disabled={loading}
+                    className="rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] p-1.5 text-[#64748B] hover:text-[#2668FF] transition cursor-pointer"
+                    title="Refresh live data"
                   >
-                    Deep Ledger &rarr;
+                    <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#2668FF]" : ""}`} />
                   </button>
                 </div>
+              </div>
 
-                {fiiDii?.latest_session ? (
-                  <div className="space-y-2 text-xs font-mono">
-                    <div className="flex justify-between items-center p-2.5 rounded-lg bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47]">
-                      <span className="text-[#667085] dark:text-[#97A3B6]">FII Net Cash:</span>
-                      <span className={`font-bold tabular-nums ${fiiDii.latest_session.fii_net >= 0 ? "text-[#14866D]" : "text-[#D94B50]"}`}>
-                        {fiiDii.latest_session.fii_net > 0 ? "+" : ""}₹{fiiDii.latest_session.fii_net.toLocaleString()} Cr
+              {/* 4 Live Index KPI Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {benchmarkCards.map((card, i) => {
+                  const val = card.data?.price || card.defaultVal;
+                  const chg = card.data?.change !== undefined ? card.data.change : card.defaultChg;
+                  const pct = card.data?.pct_change !== undefined ? card.data.pct_change : card.defaultPct;
+                  const isPos = chg >= 0;
+
+                  return (
+                    <div
+                      key={i}
+                      onClick={() => onNavigate("indices")}
+                      className="rounded-2xl border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#FAFAFA] dark:bg-[#0F1627] p-3.5 hover:bg-white dark:hover:bg-[#17233B] hover:border-[#DCE6FF] transition cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="font-medium">{card.label}</span>
+                        <span
+                          className={`font-mono font-semibold text-[10.5px] px-1.5 py-0.5 rounded-full ${
+                            card.isVix
+                              ? isPos ? "bg-[#FFFBEB] text-[#B45309]" : "bg-[#F0FDF4] text-[#16A34A]"
+                              : isPos ? "bg-[#F0FDF4] text-[#16A34A]" : "bg-[#FEF2F2] text-[#DC2626]"
+                          }`}
+                        >
+                          {pct > 0 ? `+${pct.toFixed(2)}` : pct.toFixed(2)}%
+                        </span>
+                      </div>
+                      <div className="mt-2 font-mono text-lg sm:text-xl font-bold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums tracking-[-0.02em]">
+                        {val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </div>
+                      <div className="mt-0.5 text-[10px] text-[#94A3B8]">{card.exchange}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Chart + Right Summary Feed */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div className="md:col-span-8 rounded-2xl border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#FAFAFA]/60 dark:bg-[#0F1627] p-3.5">
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <div>
+                      <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {selectedChartSym} Price Action (60D)
+                      </span>
+                      <span className="ml-2 text-[10.5px] text-[#94A3B8]">
+                        Candlestick &amp; Volume
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-2.5 rounded-lg bg-[#F5F7FB] dark:bg-[#0B111E] border border-[#E5EAF2] dark:border-[#1F2E47]">
-                      <span className="text-[#667085] dark:text-[#97A3B6]">DII Net Cash:</span>
-                      <span className={`font-bold tabular-nums ${fiiDii.latest_session.dii_net >= 0 ? "text-[#14866D]" : "text-[#D94B50]"}`}>
-                        {fiiDii.latest_session.dii_net > 0 ? "+" : ""}₹{fiiDii.latest_session.dii_net.toLocaleString()} Cr
+                    <button
+                      type="button"
+                      onClick={() => onSelectStock(selectedChartSym)}
+                      className="text-[11px] font-semibold text-[#2668FF] hover:underline cursor-pointer"
+                    >
+                      Open Dossier &rarr;
+                    </button>
+                  </div>
+                  <FinancialChart symbol={selectedChartSym} candles={chartData} height={240} />
+                </div>
+
+                {/* Right Mini Feed: Institutional & Stock DNA */}
+                <div className="md:col-span-4 space-y-3">
+                  <div className="rounded-2xl border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#FAFAFA] dark:bg-[#0F1627] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                        Institutional Activity
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate("fiidii")}
+                        className="text-[10.5px] font-semibold text-[#2668FF] hover:underline cursor-pointer"
+                      >
+                        Ledger
+                      </button>
+                    </div>
+                    {fiiDii?.latest_session ? (
+                      <div className="space-y-1.5 text-xs font-mono">
+                        <div className="flex items-center justify-between rounded-xl bg-white dark:bg-[#121B2E] px-3 py-2 border border-[#E6EAF2] dark:border-[#1E2C45]">
+                          <span className="text-[#64748B]">FII Net</span>
+                          <span className={`font-bold ${fiiDii.latest_session.fii_net >= 0 ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
+                            {fiiDii.latest_session.fii_net > 0 ? "+" : ""}₹{fiiDii.latest_session.fii_net.toLocaleString()} Cr
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-xl bg-white dark:bg-[#121B2E] px-3 py-2 border border-[#E6EAF2] dark:border-[#1E2C45]">
+                          <span className="text-[#64748B]">DII Net</span>
+                          <span className={`font-bold ${fiiDii.latest_session.dii_net >= 0 ? "text-[#16A34A]" : "text-[#DC2626]"}`}>
+                            {fiiDii.latest_session.dii_net > 0 ? "+" : ""}₹{fiiDii.latest_session.dii_net.toLocaleString()} Cr
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#94A3B8]">Syncing daily FII/DII cash flows...</p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#FAFAFA] dark:bg-[#0F1627] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                        Stock DNA Snapshots
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate("stock-dna")}
+                        className="text-[10.5px] font-semibold text-[#2668FF] hover:underline cursor-pointer"
+                      >
+                        Compare
+                      </button>
+                    </div>
+                    <div className="space-y-2 text-[11px]">
+                      {[
+                        { s: "TCS", score: 84, tone: "bg-[#16A34A]" },
+                        { s: "RELIANCE", score: 78, tone: "bg-[#2668FF]" },
+                        { s: "HDFCBANK", score: 74, tone: "bg-[#2668FF]" }
+                      ].map((row) => (
+                        <div
+                          key={row.s}
+                          onClick={() => onSelectStock(row.s)}
+                          className="cursor-pointer group"
+                        >
+                          <div className="flex justify-between font-mono font-medium mb-1">
+                            <span className="text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#2668FF]">{row.s}</span>
+                            <span className="text-[#475569] dark:text-[#94A3B8]">{row.score}/100</span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-[#E6EAF2] dark:bg-[#1E2C45] overflow-hidden">
+                            <div className={`h-full rounded-full ${row.tone}`} style={{ width: `${row.score}%` }} />
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ) : (
-                  <p className="text-xs text-[#667085]">Loading flow data...</p>
-                )}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* Attribution Footer */}
-      <footer className="mt-8 border-t border-[#E5EAF2] dark:border-[#1F2E47] pt-4 pb-2 text-center text-xs text-[#667085] dark:text-[#97A3B6]">
-        <p className="flex items-center justify-center space-x-1.5">
-          <span>Bharat Market Intelligence</span>
-          <span>•</span>
-          <span>Made with</span>
-          <Heart className="h-3 w-3 text-red-500 fill-current inline mx-0.5" />
-          <span>by</span>
-          <strong className="text-[#172B4D] dark:text-[#F4F6FB] font-semibold">Aniruddha Bhutada</strong>
-        </p>
-        <p className="text-[10px] text-[#8993A4] mt-1">
-          Independent Indian Equity Research Platform for NSE &amp; BSE
-        </p>
-      </footer>
+      {/* ═══════════════════════════════════════════════════════════════════
+          3. TRUSTED MARKET INFRASTRUCTURE STRIP
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="border-y border-[#E6EAF2] dark:border-[#1E2C45] bg-white/70 dark:bg-[#121B2E]/50 py-6 px-4">
+        <div className="mx-auto max-w-[1160px] text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#94A3B8]">
+            Verified Data Foundation Across Indian Capital Markets
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-sm font-semibold text-[#475569] dark:text-[#94A3B8]">
+            <span>NSE India Spot</span>
+            <span>BSE Sensex</span>
+            <span>SEBI Corporate Filings</span>
+            <span>Quarterly 10-Q Results</span>
+            <span>NIFTY 500 Universe</span>
+            <span>Groq Llama 3.3 AI</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          4. FOUR CONNECTED AI INTELLIGENCE ENGINES (SYNCLIQ BENTO)
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+        <div className="text-center max-w-2xl mx-auto">
+          <span className="inline-block rounded-full bg-[#F3F6FF] dark:bg-[#16233E] border border-[#DCE6FF] dark:border-[#274072] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#2668FF] dark:text-[#4D84FF]">
+            AI Intelligence Suite
+          </span>
+          <h2 className="mt-3 text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] dark:text-[#F8FAFC]">
+            Everything you need to analyse companies without spreadsheets.
+          </h2>
+          <p className="mt-2.5 text-sm sm:text-base text-[#475569] dark:text-[#94A3B8]">
+            Four integrated research engines anchored strictly to verified financial calculations and exchange filings.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Card 1: Market Story */}
+          <div
+            onClick={() => onNavigate("market-story")}
+            className="syncliq-card syncliq-card-hover p-6 sm:p-7 cursor-pointer flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] flex items-center justify-center border border-[#DCE6FF]">
+                  <Newspaper className="h-5 w-5" />
+                </div>
+                <span className="rounded-full bg-[#F8FAFC] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+                  Pre-Market · Intraday · EOD
+                </span>
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Market Story Engine
+              </h3>
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+                {marketStory?.headline ||
+                  "Clear daily explanations of why NIFTY, SENSEX, sectors and key stocks moved — separating confirmed catalysts from market noise."}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#FAFAFA] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] p-3.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+              <span className="font-semibold text-[#2668FF]">Live Summary: </span>
+              {marketStory?.sections?.market_in_one_minute ||
+                "Click to view verified benchmark deltas, market breadth and institutional cash flows."}
+            </div>
+          </div>
+
+          {/* Card 2: Stock DNA */}
+          <div
+            onClick={() => onNavigate("stock-dna")}
+            className="syncliq-card syncliq-card-hover p-6 sm:p-7 cursor-pointer flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] flex items-center justify-center border border-[#DCE6FF]">
+                  <Dna className="h-5 w-5" />
+                </div>
+                <span className="rounded-full bg-[#F8FAFC] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+                  5-Axis Profile · 0–100 Scale
+                </span>
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Stock DNA &amp; Peer Comparison
+              </h3>
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+                Compare up to 5 Indian stocks across Business Quality, Growth, Valuation, Momentum and Risk Resilience side by side.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#FAFAFA] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] p-3.5 grid grid-cols-5 gap-2 text-center text-[10.5px]">
+              {[
+                { k: "Quality", v: 86 },
+                { k: "Growth", v: 74 },
+                { k: "Value", v: 68 },
+                { k: "Trend", v: 79 },
+                { k: "Safety", v: 88 }
+              ].map((m) => (
+                <div key={m.k} className="rounded-xl bg-white dark:bg-[#121B2E] p-2 border border-[#E6EAF2] dark:border-[#1E2C45]">
+                  <div className="font-mono font-bold text-[#2668FF]">{m.v}</div>
+                  <div className="text-[#64748B] truncate mt-0.5">{m.k}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Card 3: Earnings Intelligence */}
+          <div
+            onClick={() => onNavigate("earnings-intelligence")}
+            className="syncliq-card syncliq-card-hover p-6 sm:p-7 cursor-pointer flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] flex items-center justify-center border border-[#DCE6FF]">
+                  <FileSpreadsheet className="h-5 w-5" />
+                </div>
+                <span className="rounded-full bg-[#F8FAFC] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+                  Consolidated &amp; PDF Upload
+                </span>
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Earnings Intelligence
+              </h3>
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+                Track quarterly revenue, net margins, EPS trends YoY/QoQ or upload a quarterly result PDF for instant automated extraction.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#FAFAFA] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] p-3.5 flex items-center justify-between text-xs font-mono">
+              <span className="text-[#475569] dark:text-[#94A3B8]">Quarterly Filings Check</span>
+              <span className="rounded-full bg-[#F0FDF4] text-[#16A34A] px-2.5 py-0.5 font-semibold">
+                YoY &amp; QoQ Verified
+              </span>
+            </div>
+          </div>
+
+          {/* Card 4: AI Research Copilot */}
+          <div
+            onClick={() => onNavigate("research-copilot")}
+            className="syncliq-card syncliq-card-hover p-6 sm:p-7 cursor-pointer flex flex-col justify-between space-y-5"
+          >
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] flex items-center justify-center border border-[#DCE6FF]">
+                  <Bot className="h-5 w-5" />
+                </div>
+                <span className="rounded-full bg-[#F8FAFC] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+                  RAG + Citation Sources
+                </span>
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                AI Research Copilot
+              </h3>
+              <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+                Ask plain-English questions about profitability, debt, cash flows or risks — every number grounded in verified company data.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#FAFAFA] dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] p-3.5 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
+              &ldquo;Is TCS generating free cash flow relative to net profit?&rdquo; &rarr;
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          5. SECTOR LEADERS + CURATED RESEARCH STOCKS
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+        {/* Sectors */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Sector Rotation
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8]">
+                Industry groups moving across Indian exchanges today
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("sectors")}
+              className="text-xs font-semibold text-[#2668FF] hover:underline flex items-center space-x-1 cursor-pointer"
+            >
+              <span>All 16 Sectors</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            {friendlySectors.map((sec, idx) => {
+              const Icon = sec.icon;
+              return (
+                <div
+                  key={idx}
+                  onClick={() => onNavigate("sectors")}
+                  className="syncliq-card syncliq-card-hover p-4 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="h-8 w-8 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] flex items-center justify-center text-[#2668FF]">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span
+                      className={`text-[11px] font-semibold font-mono px-2 py-0.5 rounded-full ${
+                        sec.isUp ? "bg-[#F0FDF4] text-[#16A34A]" : "bg-[#FEF2F2] text-[#DC2626]"
+                      }`}
+                    >
+                      {sec.change}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC] mt-3">
+                    {sec.name}
+                  </h3>
+                  <p className="text-[11px] text-[#94A3B8] line-clamp-1 mt-0.5">{sec.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Curated Stocks */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Featured Equity Dossiers
+              </h2>
+              <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8]">
+                Educational company research profiles — not investment advice
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("screener")}
+              className="text-xs font-semibold text-[#2668FF] hover:underline flex items-center space-x-1 cursor-pointer"
+            >
+              <span>Run Screener</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {featuredOpportunities.map((opp, idx) => (
+              <div
+                key={idx}
+                className="syncliq-card syncliq-card-hover p-5 flex flex-col justify-between space-y-4"
+              >
+                <div>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="h-10 w-10 rounded-xl bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF] border border-[#DCE6FF] flex items-center justify-center font-bold text-xs">
+                        {opp.avatar}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm text-[#0F172A] dark:text-[#F8FAFC]">
+                          {opp.symbol}
+                        </h3>
+                        <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{opp.name}</p>
+                      </div>
+                    </div>
+                    <span className="text-[10.5px] font-medium px-2.5 py-0.5 rounded-full bg-[#F3F6FF] dark:bg-[#16233E] text-[#2668FF]">
+                      {opp.tag}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex items-baseline justify-between">
+                    <span className="text-xl font-bold font-mono text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
+                      ₹{opp.price.toFixed(2)}
+                    </span>
+                    <span
+                      className={`text-xs font-semibold font-mono px-2.5 py-0.5 rounded-full ${
+                        opp.isUp ? "bg-[#F0FDF4] text-[#16A34A]" : "bg-[#FEF2F2] text-[#DC2626]"
+                      }`}
+                    >
+                      {opp.pct}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 space-y-2 text-xs">
+                    <div className="rounded-xl bg-[#FAFAFA] dark:bg-[#0F1627] p-3 border border-[#E6EAF2] dark:border-[#1E2C45]">
+                      <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Thesis: </span>
+                      <span className="text-[#475569] dark:text-[#94A3B8]">{opp.thesis}</span>
+                    </div>
+                    <div className="rounded-xl bg-[#FFFBEB] dark:bg-amber-950/20 p-3 border border-[#FDE68A]/70 text-[#B45309] dark:text-amber-300">
+                      <span className="font-semibold">Risk: </span>
+                      <span>{opp.risk}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#E6EAF2] dark:border-[#1E2C45] flex items-center justify-between">
+                  <span className="text-[11px] text-[#94A3B8]">{opp.sector}</span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectStock(opp.symbol)}
+                    className="syncliq-btn-primary px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                  >
+                    View Dossier &rarr;
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          6. EXCHANGE FILINGS & LEARNING METRICS STRIP
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <div className="syncliq-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E6EAF2] dark:border-[#1E2C45] pb-3.5">
+            <div>
+              <h2 className="text-base font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Important Market Filings &amp; Wires
+              </h2>
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                Official corporate announcements and macroeconomic headlines
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("news")}
+              className="text-xs font-semibold text-[#2668FF] hover:underline cursor-pointer"
+            >
+              All Filings &rarr;
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {news.length === 0 ? (
+              <p className="text-xs text-[#94A3B8] py-4">Fetching verified exchange disclosures...</p>
+            ) : (
+              news.map((item, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#FAFAFA] dark:bg-[#0F1627] p-4 space-y-2 hover:border-[#DCE6FF] hover:bg-white transition"
+                >
+                  <div className="flex items-center justify-between text-[10.5px] text-[#94A3B8]">
+                    <span className="font-semibold bg-white dark:bg-[#121B2E] px-2.5 py-0.5 rounded-full border border-[#E6EAF2] text-[#0F172A] dark:text-[#F8FAFC]">
+                      {item.source || "Official Wire"}
+                    </span>
+                    <span>{item.category || "Economy"}</span>
+                  </div>
+                  <h4 className="font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC] line-clamp-2">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8] line-clamp-2 leading-relaxed">
+                    {item.summary}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Key Investing Concepts */}
+        <div className="rounded-3xl border border-[#DCE6FF] dark:border-[#1E2C45] bg-[#F3F6FF]/65 dark:bg-[#121B2E] p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2.5">
+              <BookOpen className="h-5 w-5 text-[#2668FF]" />
+              <h2 className="text-base font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F8FAFC]">
+                Plain-English Glossary
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("learn")}
+              className="text-xs font-semibold text-[#2668FF] hover:underline cursor-pointer"
+            >
+              Knowledge Base &rarr;
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { term: "NIFTY 50", label: "NIFTY 50", desc: "Top 50 NSE leaders" },
+              { term: "PE Ratio", label: "P/E Ratio", desc: "Price per ₹1 profit" },
+              { term: "ROCE", label: "ROCE", desc: "Capital efficiency" },
+              { term: "Market Cap", label: "Market Cap", desc: "Total equity value" },
+              { term: "RSI", label: "RSI Momentum", desc: "Trend strength index" },
+              { term: "FII", label: "FII & DII", desc: "Institutional capital" }
+            ].map((item, idx) => (
+              <div
+                key={idx}
+                className="rounded-2xl bg-white dark:bg-[#0F1627] border border-[#E6EAF2] dark:border-[#1E2C45] p-3.5 text-center flex flex-col justify-between"
+              >
+                <div>
+                  <h4 className="font-semibold text-xs text-[#0F172A] dark:text-[#F8FAFC]">{item.label}</h4>
+                  <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">{item.desc}</p>
+                </div>
+                <div className="mt-2.5 pt-2 border-t border-[#E6EAF2] dark:border-[#1E2C45] flex justify-center">
+                  <ExplainThis term={item.term} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════
+          7. BOTTOM CTA BANNER & SYNCLIQ FOOTER
+      ═══════════════════════════════════════════════════════════════════ */}
+      <section className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 pt-4 pb-12">
+        <div className="syncliq-hero-surface p-8 sm:p-12 text-center relative">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-56 w-[460px] rounded-full bg-[#2668FF]/10 blur-3xl"
+          />
+          <div className="relative max-w-xl mx-auto space-y-4">
+            <span className="inline-flex items-center space-x-1.5 rounded-full bg-[#F3F6FF] dark:bg-[#16233E] px-3 py-1 text-[11px] font-semibold text-[#2668FF]">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Ready to explore?</span>
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#0F172A] dark:text-[#F8FAFC]">
+              Research Indian equities with verified clarity.
+            </h2>
+            <p className="text-sm text-[#475569] dark:text-[#94A3B8]">
+              Switch seamlessly between Simple View plain-English guidance and Advanced View quantitative analytics.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate("live")}
+                className="syncliq-btn-primary px-6 py-2.5 text-sm font-semibold cursor-pointer"
+              >
+                Launch Full Terminal
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("settings")}
+                className="rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] px-6 py-2.5 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#DCE6FF] transition cursor-pointer"
+              >
+                Check AI &amp; API Settings
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer className="mt-12 border-t border-[#E6EAF2] dark:border-[#1E2C45] pt-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs">
+          <div className="col-span-2 sm:col-span-1 space-y-2">
+            <div className="flex items-center space-x-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2668FF] font-bold text-white text-xs">
+                भ
+              </div>
+              <span className="font-bold text-sm text-[#0F172A] dark:text-[#F8FAFC]">
+                Bharat Market
+              </span>
+            </div>
+            <p className="text-[#64748B] leading-relaxed">
+              Independent Indian Equity Research &amp; AI Intelligence for NSE &amp; BSE.
+            </p>
+            <p className="flex items-center space-x-1 text-[#94A3B8]">
+              <span>By</span>
+              <Heart className="h-3 w-3 text-[#DC2626] fill-current inline" />
+              <strong className="text-[#0F172A] dark:text-[#F8FAFC]">Aniruddha Bhutada</strong>
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">AI Intelligence</div>
+            <div className="flex flex-col space-y-1.5 text-[#64748B]">
+              <button type="button" onClick={() => onNavigate("market-story")} className="text-left hover:text-[#2668FF] cursor-pointer">Market Story Engine</button>
+              <button type="button" onClick={() => onNavigate("stock-dna")} className="text-left hover:text-[#2668FF] cursor-pointer">Stock DNA Profiler</button>
+              <button type="button" onClick={() => onNavigate("earnings-intelligence")} className="text-left hover:text-[#2668FF] cursor-pointer">Earnings Intelligence</button>
+              <button type="button" onClick={() => onNavigate("research-copilot")} className="text-left hover:text-[#2668FF] cursor-pointer">AI Research Copilot</button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Markets &amp; Data</div>
+            <div className="flex flex-col space-y-1.5 text-[#64748B]">
+              <button type="button" onClick={() => onNavigate("live")} className="text-left hover:text-[#2668FF] cursor-pointer">Live Market Terminal</button>
+              <button type="button" onClick={() => onNavigate("screener")} className="text-left hover:text-[#2668FF] cursor-pointer">Stock Screener</button>
+              <button type="button" onClick={() => onNavigate("sectors")} className="text-left hover:text-[#2668FF] cursor-pointer">Sector Heatmap</button>
+              <button type="button" onClick={() => onNavigate("fiidii")} className="text-left hover:text-[#2668FF] cursor-pointer">FII / DII Cash Ledger</button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">Platform</div>
+            <div className="flex flex-col space-y-1.5 text-[#64748B]">
+              <button type="button" onClick={() => onNavigate("portfolio")} className="text-left hover:text-[#2668FF] cursor-pointer">Portfolio Research</button>
+              <button type="button" onClick={() => onNavigate("reports")} className="text-left hover:text-[#2668FF] cursor-pointer">Market Reports</button>
+              <button type="button" onClick={() => onNavigate("learn")} className="text-left hover:text-[#2668FF] cursor-pointer">Beginner Guide</button>
+              <button type="button" onClick={() => onNavigate("settings")} className="text-left hover:text-[#2668FF] cursor-pointer">Settings &amp; Groq AI</button>
+            </div>
+          </div>
+        </footer>
+      </section>
     </div>
   );
 };

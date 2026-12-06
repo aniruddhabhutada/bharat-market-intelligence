@@ -159,18 +159,18 @@ export const ResearchCopilotView: React.FC<ResearchCopilotViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 p-3 sm:p-6 max-w-7xl mx-auto">
+    <div className="space-y-6 p-4 sm:p-7 max-w-[1320px] mx-auto">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E5EAF2] dark:border-[#1F2E47] pb-4">
-        <div className="flex items-start space-x-3">
-          <div className="h-10 w-10 rounded-xl bg-[#315EFB] text-white flex items-center justify-center shrink-0 shadow-sm">
+      <div className="syncliq-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start space-x-3.5">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#2668FF] to-[#1D51CC] text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_-2px_rgba(38,104,255,0.4)]">
             <Bot className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#172B4D] dark:text-[#F4F6FB] tracking-tight">
-              Your Personal Equity Research Copilot
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F8FAFC] tracking-[-0.025em]">
+              AI Equity Research Copilot
             </h1>
-            <p className="text-xs sm:text-sm text-[#667085] dark:text-[#97A3B6] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] mt-0.5">
               Ask questions about companies, financial results, valuations and market developments. Get evidence-backed explanations.
             </p>
           </div>
@@ -179,13 +179,13 @@ export const ResearchCopilotView: React.FC<ResearchCopilotViewProps> = ({
         {/* Context Company Selector */}
         <div className="flex items-center space-x-2">
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={contextSymbol}
               onChange={(e) => setContextSymbol(e.target.value.toUpperCase())}
               placeholder="Context ticker (e.g. TCS)"
-              className="pl-8 pr-3 py-2 rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] text-xs font-mono font-bold text-[#172B4D] dark:text-[#F4F6FB] w-44"
+              className="pl-9 pr-4 py-2 rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-[#F8FAFC] dark:bg-[#090E1A] text-xs font-mono font-semibold text-[#0F172A] dark:text-[#F8FAFC] w-44 focus:outline-none focus:border-[#2668FF]"
             />
           </div>
           <button
@@ -194,7 +194,7 @@ export const ResearchCopilotView: React.FC<ResearchCopilotViewProps> = ({
               setConversationId(undefined);
               setTurns([]);
             }}
-            className="inline-flex items-center space-x-1 rounded-xl border border-[#E5EAF2] dark:border-[#1F2E47] bg-white dark:bg-[#131C2E] px-3 py-2 text-xs font-semibold text-[#172B4D] dark:text-[#F4F6FB] hover:border-[#315EFB]"
+            className="inline-flex items-center space-x-1.5 rounded-full border border-[#E6EAF2] dark:border-[#1E2C45] bg-white dark:bg-[#121B2E] px-4 py-2 text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#DCE6FF] hover:text-[#2668FF] transition"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Thread</span>
