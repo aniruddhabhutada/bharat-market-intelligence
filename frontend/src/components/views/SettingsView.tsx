@@ -30,9 +30,9 @@ export const SettingsView: React.FC = () => {
   const [btResult, setBtResult] = useState<any>(null);
   const [btLoading, setBtLoading] = useState(false);
 
-  const checkNetlifyGroq = async () => {
+  const checkNetlifyGroq = async (probe = false) => {
     try {
-      const r = await fetch("/api/groq");
+      const r = await fetch(`/api/groq${probe ? "?probe=true" : ""}`);
       if (r.ok) {
         setNetlifyGroqStatus(await r.json());
       }
@@ -50,7 +50,7 @@ export const SettingsView: React.FC = () => {
       ]);
       if (hRes.status === "fulfilled") setAiHealth(hRes.value.groq);
       if (mRes.status === "fulfilled") setAvailableModels(mRes.value.models || []);
-      await checkNetlifyGroq();
+      await checkNetlifyGroq(true);
     } finally {
       setProbingAi(false);
     }
